@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>decode your name</title>
+<meta name="claude:search" content="A free name and birthday decoder. Visitors enter their full birth name, birthday, birth time and birthplace plus an email, and get a numerology reading (life path, expression, soul urge, Chaldean name number, letter breakdown), their astrology placements, and an astrocartography map of the cities where their planetary lines fall. Deep wine-red mystical style with a letter wheel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ef,#1c0a12);--band:light-dark(#4a0f24,#2b1019);--ink:light-dark(#2a0c17,#f6e6e8);--soft:light-dark(#7a5560,#c8a7ae);--line:light-dark(#e6d2d4,#45222e);--acc:light-dark(#e2492f,#ff7a5c);--gold:light-dark(#b07a1e,#f0c36a);--card:light-dark(#fff,#24101a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#f8e7ea;padding:18px 0 56px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:28px}
+.brand{font-family:Fraunces,serif;font-size:20px;text-decoration:none}
+.nav nav{display:flex;gap:18px;font-size:15px}.nav nav a{text-decoration:none;opacity:.85}
+.hg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:860px){.hg{grid-template-columns:minmax(0,1fr)}.wheel{order:-1;max-width:380px;margin:0 auto}}
+.hero h1{font-size:clamp(36px,6vw,58px);margin-bottom:14px}
+.hero p.lede{font-size:18px;max-width:52ch;opacity:.9;margin:0 0 24px}
+form{background:#fff8f6;color:#2a0c17;border-radius:18px;padding:22px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+form .full{grid-column:1/-1}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:5px;font-size:14px;font-weight:500}
+label small{font-weight:400;color:#7a5560}
+input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radius:10px;background:#fff;color:#2a0c17;min-height:46px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}.chk input{width:22px;min-height:22px;margin-top:2px;flex:none}
+.go{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:600;font-size:17px;cursor:pointer;min-height:52px}
+.go:hover{filter:brightness(1.07)}
+.err{color:#b3261e;font-size:14px;min-height:1em}
+.manual{display:none}.manual.on{display:contents}
+.wheel svg{width:100%;height:auto;display:block}
+.wheel text{font-family:Fraunces,serif}
+.lt{transition:fill .4s}
+</style>
+<header class="hero">
+ <div class="w">
+  <div class="nav"><a class="brand" href="#top">decode / michaela lallouz</a><nav><a href="#how">how it works</a><a href="#list">the book</a></nav></div>
+  <div class="hg" id="top">
+   <div>
+    <h1>your name is a code. let's crack it.</h1>
+    <p class="lede">put in the name on your birth certificate, your birthday and where you were born. you get your numbers, your chart, and the cities on earth where your energy runs strongest. free.</p>
+    <form id="f" novalidate>
+     <label class="full">full birth name <small>exactly as on your birth certificate</small><input id="fn" autocomplete="name" required placeholder="e.g. Ava Marie Rosen"></label>
+     <label class="full">name you go by now <small>optional</small><input id="nn" autocomplete="nickname" placeholder="e.g. Ava"></label>
+     <label>birthday<input id="bd" type="date" required></label>
+     <label>birth time <small>from your birth certificate</small><input id="bt" type="time"></label>
+     <label class="chk full"><input id="nt" type="checkbox"> i don't know my birth time (you'll still get your numbers + most of your chart)</label>
+     <label class="full">city you were born in<input id="city" list="cl" autocomplete="off" required placeholder="start typing — e.g. Montreal"></label>
+     <datalist id="cl"></datalist>
+     <div class="manual full" id="man">
+      <label>latitude <small>north +, south −</small><input id="mlat" inputmode="decimal" placeholder="45.50"></label>
+      <label>longitude <small>east +, west −</small><input id="mlon" inputmode="decimal" placeholder="-73.57"></label>
+      <label class="full">utc offset at your birth <small>e.g. -5 for new york in winter</small><input id="moff" inputmode="decimal" placeholder="-5"></label>
+     </div>
+     <label class="full">email <small>so i can send you the book + app when they drop</small><input id="em" type="email" autocomplete="email" required placeholder="you@email.com"></label>
+     <label class="chk full"><input id="ok" type="checkbox" required> yes, email me when the book or app comes out. no spam, unsubscribe anytime.</label>
+     <div class="err full" id="er" role="alert"></div>
+     <button class="go full" type="submit">decode me</button>
+    </form>
+   </div>
+   <div class="wheel"><svg id="wh" viewBox="0 0 400 400" role="img" aria-label="letter wheel: each letter of the alphabet and its number"></svg></div>
+  </div>
+ </div>
+</header>
+
+<style>
+#how{padding:48px 0;border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps h3{font-size:22px;margin-bottom:6px;color:var(--acc)}
+.steps p{margin:0;color:var(--soft)}
+#how h2{font-size:clamp(28px,4vw,40px)}
+</style>
+<section id="how"><div class="w">
+ <h2>three layers of you</h2>
+ <div class="steps">
+  <div><h3>your name</h3><p>every letter carries a number. your full birth name adds up to your expression, the vowels to your soul urge, the consonants to how people read you. we run both the pythagorean and the older chaldean system.</p></div>
+  <div><h3>your birthday</h3><p>your date reduces to your life path, the big theme of this lifetime. plus your birthday gift number and the personal year you're in right now.</p></div>
+  <div><h3>your map</h3><p>with your birth time and city, we calculate where the sun, moon and planets sat at the moment you arrived, then project those lines onto the globe — astrocartography — to show where you'd thrive.</p></div>
+ </div>
+</div></section>
+
+<style>
+#r{display:none;padding:48px 0 20px}#r.on{display:block}
+#r h2{font-size:clamp(30px,4.6vw,46px);margin-bottom:6px}
+.sub{color:var(--soft);margin:0 0 28px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:40px}
+.big>div{background:var(--card);padding:20px}
+.big .n{font-family:Fraunces,serif;font-size:56px;line-height:1;color:var(--acc)}
+.big .k{font-size:14px;color:var(--soft);margin:2px 0 8px}
+.big .t{font-weight:600;margin-bottom:4px}
+.big p{margin:0;font-size:15px}
+.blk{margin:0 0 44px}
+.blk>h3{font-size:28px;margin-bottom:12px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.strip span{display:grid;place-items:center;width:46px;height:58px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-family:Fraunces,serif;font-size:22px;line-height:1}
+.strip span b{font:500 12px Inter,sans-serif;color:var(--acc)}
+.strip span.v{background:var(--band);color:#f8e7ea;border-color:var(--band)}
+.strip i{width:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.ls{display:grid;gap:12px}
+.ls div{border-top:1px solid var(--line);padding-top:10px}
+.ls b{display:block}
+.ls p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.pl div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pl .s{font-family:Fraunces,serif;font-size:26px;color:var(--ink)}
+.pl .k{font-size:13px;color:var(--soft)}
+.pl p{margin:6px 0 0;font-size:15px}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section id="r" aria-live="polite"><div class="w">
+ <h2 id="rh"></h2>
+ <p class="sub" id="rs"></p>
+ <div class="big" id="nums"></div>
+
+ <div class="blk"><h3>your name, letter by letter</h3>
+  <div class="strip" id="strip"></div>
+  <p class="note">filled squares are vowels (your soul urge). numbers shown are pythagorean.</p>
+  <div class="two">
+   <div class="ls" id="keys"></div>
+   <div class="ls" id="chal"></div>
+  </div>
+ </div>
+
+ <div class="blk"><h3>your chart</h3>
+  <p class="note" id="chn"></p>
+  <div class="pl" id="pl"></div>
+ </div>
+</div></section>
+
+<style>
+#mapsec{display:none;background:var(--band);color:#f8e7ea;padding:52px 0}
+#mapsec.on{display:block}
+#mapsec h3{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+#mapsec .sub{color:#d9b9c0}
+.map{background:#14060c;border-radius:16px;padding:10px;margin:18px 0 10px}
+.map svg{width:100%;height:auto;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-bottom:28px}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:18px;height:3px;border-radius:2px;display:block}
+.cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cities div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px}
+.cities b{font-family:Fraunces,serif;font-size:24px;font-weight:600;display:block}
+.cities small{color:#d9b9c0}
+.cities p{margin:6px 0 0;font-size:15px}
+.cities .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px 0}.cities .bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+#caut{margin-top:34px}
+#caut h4{font-family:Fraunces,serif;font-size:22px;margin:0 0 10px}
+</style>
+<section id="mapsec"><div class="w">
+ <h3>where on earth you'd thrive</h3>
+ <p class="sub">each line is where one of your planets was rising, setting, overhead or underfoot the moment you were born. live near a line and you feel that planet loud.</p>
+ <div class="map"><svg id="mp" viewBox="0 0 720 330" role="img" aria-label="world map with your planetary lines"></svg></div>
+ <div class="leg" id="leg"></div>
+ <div class="cities" id="cit"></div>
+ <div id="caut"></div>
+</div></section>
+<section id="notime" style="display:none;padding:0 0 30px"><div class="w"><p class="note">add your birth time to unlock your rising sign and your astrocartography map — the lines move about 1° of longitude for every 4 minutes, so the time matters.</p></div></section>
+
+<style>
+#list{padding:56px 0;text-align:center}
+#list h2{font-size:clamp(30px,4.6vw,46px);max-width:20ch;margin:0 auto 12px}
+#list p{max-width:56ch;margin:0 auto 20px;color:var(--soft)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color:var(--soft)}
+footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section id="list"><div class="w">
+ <h2>this is chapter one of the reality code.</h2>
+ <p id="lt">i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper. drop your reading above and you're on the list — you'll hear first.</p>
+ <div class="row"><button class="ghost" id="cp" type="button" hidden>copy my reading</button><button class="ghost" id="again" type="button" hidden>decode someone else</button></div>
+ <p class="note" id="cpm" role="status"></p>
+</div></section>
+<footer><div class="w"><span>made by michaela lallouz (mika) · mikadontlouz.com</span><span>for reflection and fun, not life, legal or money advice.</span></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+/* if you host this file on your own site, put your email tool's form endpoint here (kit, beehiiv, formspree…) */
+const FORM_ENDPOINT = "";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- cities [name, country, lat, lon, tz] ---------- */
+const C=[["New York","USA",40.71,-74.01,"America/New_York"],["Los Angeles","USA",34.05,-118.24,"America/Los_Angeles"],["Miami","USA",25.76,-80.19,"America/New_York"],["Chicago","USA",41.88,-87.63,"America/Chicago"],["Austin","USA",30.27,-97.74,"America/Chicago"],["Houston","USA",29.76,-95.37,"America/Chicago"],["Dallas","USA",32.78,-96.8,"America/Chicago"],["Denver","USA",39.74,-104.99,"America/Denver"],["Phoenix","USA",33.45,-112.07,"America/Phoenix"],["Las Vegas","USA",36.17,-115.14,"America/Los_Angeles"],["San Francisco","USA",37.77,-122.42,"America/Los_Angeles"],["San Diego","USA",32.72,-117.16,"America/Los_Angeles"],["Seattle","USA",47.61,-122.33,"America/Los_Angeles"],["Atlanta","USA",33.75,-84.39,"America/New_York"],["Boston","USA",42.36,-71.06,"America/New_York"],["Washington DC","USA",38.91,-77.04,"America/New_York"],["Philadelphia","USA",39.95,-75.17,"America/New_York"],["Nashville","USA",36.16,-86.78,"America/Chicago"],["New Orleans","USA",29.95,-90.07,"America/Chicago"],["Detroit","USA",42.33,-83.05,"America/Detroit"],["Orlando","USA",28.54,-81.38,"America/New_York"],["Honolulu","USA",21.31,-157.86,"Pacific/Honolulu"],["Anchorage","USA",61.22,-149.9,"America/Anchorage"],["Montreal","Canada",45.5,-73.57,"America/Toronto"],["Toronto","Canada",43.65,-79.38,"America/Toronto"],["Vancouver","Canada",49.28,-123.12,"America/Vancouver"],["Calgary","Canada",51.05,-114.07,"America/Edmonton"],["Ottawa","Canada",45.42,-75.7,"America/Toronto"],["Quebec City","Canada",46.81,-71.21,"America/Toronto"],["Halifax","Canada",44.65,-63.57,"America/Halifax"],["Winnipeg","Canada",49.9,-97.14,"America/Winnipeg"],["Mexico City","Mexico",19.43,-99.13,"America/Mexico_City"],["Tulum","Mexico",20.21,-87.47,"America/Cancun"],["Havana","Cuba",23.11,-82.37,"America/Havana"],["San Juan","Puerto Rico",18.47,-66.11,"America/Puerto_Rico"],["Kingston","Jamaica",17.97,-76.79,"America/Jamaica"],["Port-au-Prince","Haiti",18.59,-72.31,"America/Port-au-Prince"],["Panama City","Panama",8.98,-79.52,"America/Panama"],["Bogotá","Colombia",4.71,-74.07,"America/Bogota"],["Medellín","Colombia",6.24,-75.58,"America/Bogota"],["Caracas","Venezuela",10.48,-66.9,"America/Caracas"],["Lima","Peru",-12.05,-77.04,"America/Lima"],["Santiago","Chile",-33.45,-70.67,"America/Santiago"],["Buenos Aires","Argentina",-34.6,-58.38,"America/Argentina/Buenos_Aires"],["São Paulo","Brazil",-23.55,-46.63,"America/Sao_Paulo"],["Rio de Janeiro","Brazil",-22.91,-43.17,"America/Sao_Paulo"],["London","UK",51.51,-0.13,"Europe/London"],["Manchester","UK",53.48,-2.24,"Europe/London"],["Edinburgh","UK",55.95,-3.19,"Europe/London"],["Dublin","Ireland",53.35,-6.26,"Europe/Dublin"],["Reykjavik","Iceland",64.15,-21.94,"Atlantic/Reykjavik"],["Paris","France",48.86,2.35,"Europe/Paris"],["Nice","France",43.7,7.27,"Europe/Paris"],["Marseille","France",43.3,5.37,"Europe/Paris"],["Lyon","France",45.76,4.84,"Europe/Paris"],["Monaco","Monaco",43.74,7.42,"Europe/Monaco"],["Brussels","Belgium",50.85,4.35,"Europe/Brussels"],["Antwerp","Belgium",51.22,4.4,"Europe/Brussels"],["Amsterdam","Netherlands",52.37,4.9,"Europe/Amsterdam"],["Berlin","Germany",52.52,13.4,"Europe/Berlin"],["Munich","Germany",48.14,11.58,"Europe/Berlin"],["Frankfurt","Germany",50.11,8.68,"Europe/Berlin"],["Zurich","Switzerland",47.38,8.54,"Europe/Zurich"],["Geneva","Switzerland",46.2,6.14,"Europe/Zurich"],["Vienna","Austria",48.21,16.37,"Europe/Vienna"],["Prague","Czechia",50.08,14.44,"Europe/Prague"],["Copenhagen","Denmark",55.68,12.57,"Europe/Copenhagen"],["Stockholm","Sweden",59.33,18.07,"Europe/Stockholm"],["Oslo","Norway",59.91,10.75,"Europe/Oslo"],["Helsinki","Finland",60.17,24.94,"Europe/Helsinki"],["Warsaw","Poland",52.23,21.01,"Europe/Warsaw"],["Budapest","Hungary",47.5,19.04,"Europe/Budapest"],["Bucharest","Romania",44.43,26.1,"Europe/Bucharest"],["Madrid","Spain",40.42,-3.7,"Europe/Madrid"],["Barcelona","Spain",41.39,2.17,"Europe/Madrid"],["Ibiza","Spain",38.91,1.43,"Europe/Madrid"],["Lisbon","Portugal",38.72,-9.14,"Europe/Lisbon"],["Rome","Italy",41.9,12.5,"Europe/Rome"],["Milan","Italy",45.46,9.19,"Europe/Rome"],["Florence","Italy",43.77,11.26,"Europe/Rome"],["Athens","Greece",37.98,23.73,"Europe/Athens"],["Istanbul","Türkiye",41.01,28.98,"Europe/Istanbul"],["Kyiv","Ukraine",50.45,30.52,"Europe/Kiev"],["Moscow","Russia",55.76,37.62,"Europe/Moscow"],["Tel Aviv","Israel",32.09,34.78,"Asia/Jerusalem"],["Jerusalem","Israel",31.77,35.21,"Asia/Jerusalem"],["Beirut","Lebanon",33.89,35.5,"Asia/Beirut"],["Casablanca","Morocco",33.57,-7.59,"Africa/Casablanca"],["Marrakech","Morocco",31.63,-8.01,"Africa/Casablanca"],["Tunis","Tunisia",36.81,10.18,"Africa/Tunis"],["Algiers","Algeria",36.75,3.06,"Africa/Algiers"],["Cairo","Egypt",30.04,31.24,"Africa/Cairo"],["Lagos","Nigeria",6.52,3.38,"Africa/Lagos"],["Accra","Ghana",5.6,-0.19,"Africa/Accra"],["Dakar","Senegal",14.72,-17.47,"Africa/Dakar"],["Addis Ababa","Ethiopia",9.03,38.74,"Africa/Addis_Ababa"],["Nairobi","Kenya",-1.29,36.82,"Africa/Nairobi"],["Johannesburg","South Africa",-26.2,28.05,"Africa/Johannesburg"],["Cape Town","South Africa",-33.92,18.42,"Africa/Johannesburg"],["Dubai","UAE",25.2,55.27,"Asia/Dubai"],["Abu Dhabi","UAE",24.45,54.38,"Asia/Dubai"],["Doha","Qatar",25.29,51.53,"Asia/Qatar"],["Riyadh","Saudi Arabia",24.71,46.68,"Asia/Riyadh"],["Tehran","Iran",35.69,51.39,"Asia/Tehran"],["Karachi","Pakistan",24.86,67.01,"Asia/Karachi"],["Mumbai","India",19.08,72.88,"Asia/Kolkata"],["Delhi","India",28.61,77.21,"Asia/Kolkata"],["Bangalore","India",12.97,77.59,"Asia/Kolkata"],["Goa","India",15.5,73.83,"Asia/Kolkata"],["Colombo","Sri Lanka",6.93,79.86,"Asia/Colombo"],["Kathmandu","Nepal",27.72,85.32,"Asia/Kathmandu"],["Bangkok","Thailand",13.76,100.5,"Asia/Bangkok"],["Phuket","Thailand",7.88,98.39,"Asia/Bangkok"],["Bali","Indonesia",-8.65,115.22,"Asia/Makassar"],["Jakarta","Indonesia",-6.21,106.85,"Asia/Jakarta"],["Singapore","Singapore",1.35,103.82,"Asia/Singapore"],["Kuala Lumpur","Malaysia",3.14,101.69,"Asia/Kuala_Lumpur"],["Ho Chi Minh City","Vietnam",10.82,106.63,"Asia/Ho_Chi_Minh"],["Manila","Philippines",14.6,120.98,"Asia/Manila"],["Hong Kong","Hong Kong",22.32,114.17,"Asia/Hong_Kong"],["Shanghai","China",31.23,121.47,"Asia/Shanghai"],["Beijing","China",39.9,116.41,"Asia/Shanghai"],["Taipei","Taiwan",25.03,121.57,"Asia/Taipei"],["Seoul","South Korea",37.57,126.98,"Asia/Seoul"],["Tokyo","Japan",35.68,139.69,"Asia/Tokyo"],["Osaka","Japan",34.69,135.5,"Asia/Tokyo"],["Sydney","Australia",-33.87,151.21,"Australia/Sydney"],["Melbourne","Australia",-37.81,144.96,"Australia/Melbourne"],["Brisbane","Australia",-27.47,153.03,"Australia/Brisbane"],["Perth","Australia",-31.95,115.86,"Australia/Perth"],["Auckland","New Zealand",-36.85,174.76,"Pacific/Auckland"]];
+const key=c=>c[0]+", "+c[1];
+$('cl').innerHTML=C.map(c=>`<option value="${esc(key(c))}">`).join('')+'<option value="somewhere else">';
+const findCity=v=>C.find(c=>key(c).toLowerCase()==v.trim().toLowerCase())||C.find(c=>c[0].toLowerCase()==v.trim().toLowerCase());
+$('city').addEventListener('input',()=>{const v=$('city').value.trim();$('man').classList.toggle('on',!!v&&!findCity(v)&&(v.toLowerCase()=='somewhere else'||v.length>2&&!C.some(c=>key(c).toLowerCase().startsWith(v.toLowerCase()))))});
+$('nt').addEventListener('change',()=>{$('bt').disabled=$('nt').checked});
+
+/* ---------- letter wheel ---------- */
+const PY={};"AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(' ').forEach((g,i)=>[...g].forEach(l=>PY[l]=i+1));
+const CH={A:1,I:1,J:1,Q:1,Y:1,B:2,K:2,R:2,C:3,G:3,L:3,S:3,D:4,M:4,T:4,E:5,H:5,N:5,X:5,U:6,V:6,W:6,O:7,Z:7,F:8,P:8};
+const AZ=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+function drawWheel(on=new Set(),center=""){
+ const cx=200,cy=200;let s=`<circle cx="200" cy="200" r="188" fill="none" stroke="#f8e7ea" stroke-opacity=".25"/><circle cx="200" cy="200" r="128" fill="none" stroke="#f8e7ea" stroke-opacity=".18"/>`;
+ for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2-Math.PI/2;s+=`<line x1="${cx+Math.cos(a)*70}" y1="${cy+Math.sin(a)*70}" x2="${cx+Math.cos(a)*126}" y2="${cy+Math.sin(a)*126}" stroke="#f8e7ea" stroke-opacity=".12"/>`}
+ AZ.forEach((l,i)=>{const a=(i/26)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*160,y=cy+Math.sin(a)*160,x2=cx+Math.cos(a)*138,y2=cy+Math.sin(a)*138,h=on.has(l);
+  s+=`<text class="lt" x="${x}" y="${y+8}" text-anchor="middle" font-size="24" fill="${h?'#ff7a5c':'#f8e7ea'}" fill-opacity="${h?1:.55}">${l}</text><text x="${x2}" y="${y2+4}" text-anchor="middle" font-size="11" font-family="Inter" fill="#f0c36a" fill-opacity="${h?1:.6}">${PY[l]}</text>`});
+ s+= center?`<text x="200" y="222" text-anchor="middle" font-size="76" fill="#ff7a5c">${esc(center)}</text><text x="200" y="250" text-anchor="middle" font-size="13" font-family="Inter" fill="#f8e7ea" fill-opacity=".8">life path</text>`
+ :`<text x="200" y="214" text-anchor="middle" font-size="44" fill="#f8e7ea" fill-opacity=".9">?</text>`;
+ $('wh').innerHTML=s;
+}
+drawWheel();
+
+/* ---------- numerology ---------- */
+const red=n=>{while(n>9&&n!=11&&n!=22&&n!=33)n=[...String(n)].reduce((a,b)=>a+ +b,0);return n};
+const red1=n=>{while(n>9)n=[...String(n)].reduce((a,b)=>a+ +b,0);return n};
+const clean=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z\s'-]/g,'');
+const words=s=>clean(s).split(/[\s'-]+/).filter(Boolean);
+const V=c=>'AEIOU'.includes(c);
+const isV=(w,i)=>V(w[i])||(w[i]=='Y'&&!V(w[i-1]||'')&&!V(w[i+1]||''));
+function nameNum(s,f){return red(words(s).reduce((a,w)=>a+red([...w].reduce((b,c,i)=>b+(f(w,i)?PY[c]:0),0)),0))}
+
+const NUM={
+1:["the initiator","you're here to go first. independence, originality and the guts to start things nobody asked for. your lesson is trusting your own direction without waiting for permission."],
+2:["the connector","you read rooms before anyone speaks. partnership, diplomacy and timing are your edge. your lesson is not shrinking yourself to keep the peace."],
+3:["the voice","expression is your engine — words, humour, creativity, being seen. when you're blocked, it's usually because you're holding something unsaid."],
+4:["the builder","structure, systems, follow-through. you turn ideas into things that last. your lesson is letting the plan breathe instead of gripping it."],
+5:["the free spirit","change, travel, freedom, the five senses. you learn by doing and you get bored by repetition. your lesson is commitment that doesn't feel like a cage."],
+6:["the nurturer","home, beauty, responsibility and care. people lean on you. your lesson is giving from a full cup, not an empty one."],
+7:["the seeker","you need to know what's under the surface. research, spirituality, solitude and pattern recognition. your lesson is trusting what you know without proof from others."],
+8:["the powerhouse","money, authority, scale and results. you're wired for the material world and for running things. your lesson is power with integrity — it always comes back around."],
+9:["the old soul","compassion, art and the big picture. you're here to finish cycles and give back. your lesson is letting go gracefully."],
+11:["the intuitive messenger","a master number. heightened intuition and the ability to inspire. high voltage — it can feel like anxiety until you channel it into something you share."],
+22:["the master builder","a master number. the vision of an 11 with the hands of a 4. you're built to make big real-world things that outlast you."],
+33:["the master teacher","a master number. healing, teaching, devotion. you lead by lifting people up — rare, heavy and beautiful."]};
+const LET={A:"a natural leader — ambitious, independent",B:"sensitive and loyal, values closeness",C:"expressive, charming, needs a creative outlet",D:"grounded and determined, a steady builder",E:"curious and restless, loves freedom",F:"warm and responsible, a caretaker",G:"thoughtful and private, a deep thinker",H:"business-minded, drawn to success",I:"intuitive and emotional, artistic",J:"just and driven, wants to do it right",K:"intuitive and strong-willed, high standards",L:"thinks it through, loving and fair",M:"hardworking and protective, very physical",N:"imaginative and opinionated, a writer's mind",O:"devoted and responsible, a moral compass",P:"knowledge-seeking, a little guarded",Q:"original and magnetic, hard to predict",R:"strong inner power, tolerant and kind",S:"charming and emotional, impulsive at times",T:"restless and sensitive, always growing",U:"lucky and generous, a gatherer",V:"visionary and practical — builds big ideas",W:"expressive and dramatic, needs movement",X:"sensual and wise, reads people well",Y:"freedom-loving and independent, a seeker",Z:"optimistic and diplomatic, quick wit"};
+const LESS={1:"standing on your own and backing yourself",2:"patience and partnership",3:"speaking up and letting yourself play",4:"discipline and routine",5:"embracing change and risk",6:"responsibility at home and with family",7:"trusting your inner knowing",8:"money, power and owning your worth",9:"compassion and letting go"};
+
+/* ---------- astro ---------- */
+const SIGN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const SD=["bold, fast, a born starter","steady, sensual, built to last","quick, curious, many tabs open","protective, intuitive, feels everything","radiant, generous, made to be seen","precise, useful, quietly brilliant","graceful, fair, all about connection","intense, loyal, sees through people","free, honest, chasing meaning","ambitious, patient, plays the long game","original, future-minded, a rule-rewriter","dreamy, psychic, endlessly empathetic"];
+const BODY=[["Sun","your core self"],["Moon","what you need to feel safe"],["Mercury","how you think and talk"],["Venus","how you love and what you value"],["Mars","how you go after what you want"],["Jupiter","where luck expands"],["Saturn","your long lesson"]];
+const LC={Sun:"#f0c36a",Moon:"#d8dbe6",Mercury:"#7fd1c7",Venus:"#ff8fb1",Mars:"#ff5a3c",Jupiter:"#b59cff",Saturn:"#8a8f9c"};
+const LTHEME={Sun:"confidence, visibility and vitality",Moon:"feeling at home, emotional ease, family",Mercury:"ideas, writing, deals and networking",Venus:"love, beauty, pleasure, being adored",Jupiter:"luck, growth, money and big opportunities",Mars:"drive and competition — and conflict",Saturn:"pressure, hard lessons and slow-earned respect"};
+const ANG={MC:["career line","career and public image"],IC:["home line","home, roots and private life"],AC:["rising line","how you show up and how people first see you"],DC:["partner line","relationships and who you attract"]};
+const W={Venus:3,Jupiter:3,Sun:2,Moon:1.5,Mercury:1};
+const rad=Math.PI/180,norm=a=>((a%360)+360)%360,dlon=(a,b)=>{let d=norm(a-b);return d>180?d-360:d};
+
+function tzOff(ms,tz){const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms));const g=t=>+p.find(x=>x.type==t).value;return Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second'))-ms}
+function toUTC(y,m,d,h,mi,place){const g=Date.UTC(y,m-1,d,h,mi);if(place.off!=null)return g-place.off*3600000;let o=tzOff(g,place.tz);const u=g-o;o=tzOff(u,place.tz);return g-o}
+
+function chart(ms,lat,lon){
+ const A=window.Astronomy;const t=A.MakeTime(new Date(ms));const T=(t.tt)/36525;const eps=(23.4392911-0.0130042*T)*rad;
+ const obs=new A.Observer(0,0,0);const gast=A.SiderealTime(t)*15;
+ const P=BODY.map(([b])=>{const e=A.Equator(b,t,obs,true,true);const ra=e.ra*15,dec=e.dec;const a=ra*rad,d=dec*rad;
+  const lam=norm(Math.atan2(Math.sin(a)*Math.cos(eps)+Math.tan(d)*Math.sin(eps),Math.cos(a))/rad);return {b,ra,dec,lam}});
+ let asc=null;if(lat!=null){const ramc=norm(gast+lon)*rad,f=lat*rad;asc=norm(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(eps)+Math.tan(f)*Math.sin(eps)))/rad)}
+ return {P,gast,asc};
+}
+function lineLon(p,gast,ang,lat){
+ if(ang=='MC')return norm(p.ra-gast);if(ang=='IC')return norm(p.ra-gast+180);
+ const c=-Math.tan(lat*rad)*Math.tan(p.dec*rad);if(Math.abs(c)>1)return null;const H=Math.acos(c)/rad;
+ return norm(ang=='AC'?p.ra-H-gast:p.ra+H-gast);
+}
+function cityHits(ch){
+ return C.map(c=>{const hits=[];ch.P.forEach(p=>{for(const ang of ["MC","IC","AC","DC"]){const L=lineLon(p,ch.gast,ang,c[2]);if(L==null)continue;const km=Math.abs(dlon(c[3],L))*111.32*Math.cos(c[2]*rad);if(km<900)hits.push({b:p.b,ang,km})}});
+  const score=hits.reduce((s,h)=>s+(W[h.b]||0)*(1-h.km/900),0);return {c,hits,score}});
+}
+
+/* ---------- map ---------- */
+function drawMap(ch){
+ const X=lon=>(norm(lon+180))*2,Y=lat=>(75-lat)*2.2;let s=`<rect width="720" height="330" fill="#14060c"/>`;
+ for(let lo=-150;lo<=150;lo+=30)s+=`<line x1="${X(lo)}" y1="0" x2="${X(lo)}" y2="330" stroke="#fff" stroke-opacity=".05"/>`;
+ for(let la=-60;la<=60;la+=30)s+=`<line x1="0" y1="${Y(la)}" x2="720" y2="${Y(la)}" stroke="#fff" stroke-opacity="${la?.05:.12}"/>`;
+ C.forEach(c=>s+=`<circle cx="${X(c[3])}" cy="${Y(c[2])}" r="2" fill="#f8e7ea" fill-opacity=".35"/>`);
+ ch.P.forEach(p=>{const col=LC[p.b];
+  for(const ang of ["MC","IC"]){const x=X(lineLon(p,ch.gast,ang));s+=`<line x1="${x}" y1="0" x2="${x}" y2="330" stroke="${col}" stroke-width="1.6" stroke-dasharray="${ang=='IC'?'4 4':''}"/><text x="${x+3}" y="12" font-size="10" font-family="Inter" fill="${col}">${p.b.slice(0,2)} ${ang}</text>`}
+  for(const ang of ["AC","DC"]){let d="",prev=null;for(let la=-60;la<=74;la+=1){const L=lineLon(p,ch.gast,ang,la);if(L==null){prev=null;continue}const x=X(L),y=Y(la);d+=(prev==null||Math.abs(x-prev)>300?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);prev=x}
+   s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity=".9" stroke-dasharray="${ang=='DC'?'2 3':''}"/>`}
+ });
+ return s;
+}
+
+/* ---------- save signup ---------- */
+async function save(rec){
+ try{if(window.claude&&window.claude.use){const db=await Promise.race([window.claude.use("db"),new Promise(r=>setTimeout(()=>r(null),8000))]);const user=db&&await window.claude.use("user");
+  if(db&&user){const id=await user.id();if(id){await db.doc("signups/"+id).set(rec);return true}}}}catch(e){}
+ if(FORM_ENDPOINT){try{const r=await fetch(FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(rec)});return r.ok}catch(e){}}
+ return false;
+}
+
+/* ---------- decode ---------- */
+let last="";
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();$('er').textContent="";
+ const full=$('fn').value.trim(),nick=$('nn').value.trim(),bd=$('bd').value,bt=$('bt').value,noT=$('nt').checked,cv=$('city').value.trim(),em=$('em').value.trim();
+ if(words(full).length<1)return $('er').textContent="add your full birth name.";
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return $('er').textContent="add your birthday.";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return $('er').textContent="add a real email so i can reach you.";
+ if(!$('ok').checked)return $('er').textContent="tick the box so i can email you when it drops.";
+ let place=null;const c=findCity(cv);
+ if(c)place={name:key(c),lat:c[2],lon:c[3],tz:c[4]};
+ else{const la=parseFloat($('mlat').value),lo=parseFloat($('mlon').value),of=parseFloat($('moff').value);
+  if(!cv)return $('er').textContent="add the city you were born in.";
+  if(isNaN(la)||isNaN(lo)||isNaN(of)){$('man').classList.add('on');return $('er').textContent="city not in my list — add its latitude, longitude and utc offset below (google \"[city] coordinates\").";}
+  place={name:cv,lat:la,lon:lo,off:of}}
+ if(!noT&&!bt)return $('er').textContent="add your birth time, or tick \"i don't know\".";
+ const [y,m,d]=bd.split('-').map(Number);const hasT=!noT&&!!bt;const [hh,mm]=hasT?bt.split(':').map(Number):[12,0];
+ const first=words(nick||full)[0]||"";
+ const btn=$('f').querySelector('.go');btn.disabled=true;btn.textContent="decoding…";
+ save({email:em,firstName:nick||full.split(/\s+/)[0],fullName:full,birthDate:bd,birthTime:hasT?bt:"",birthPlace:place.name,createdAt:new Date().toISOString()});
+ render({full,nick,first,y,m,d,hasT,hh,mm,place});
+ btn.disabled=false;btn.textContent="decode me";
+});
+
+function render(o){
+ const lp=red(red(o.m)+red(o.d)+red(o.y)),ex=nameNum(o.full,()=>true),su=nameNum(o.full,isV),pe=nameNum(o.full,(w,i)=>!isV(w,i)),bdn=red(o.d);
+ const now=new Date(),py=red1(red(o.m)+red(o.d)+red(now.getFullYear())),mat=red(lp+ex);
+ drawWheel(new Set([...clean(o.full)].filter(l=>PY[l])),lp);
+ $('rh').textContent=`${o.first.charAt(0)+o.first.slice(1).toLowerCase()}, you're a ${lp}.`;
+ $('rs').textContent=`life path ${lp} · expression ${ex} · soul urge ${su}`;
+ const cards=[[lp,"life path","your main road this lifetime",NUM[lp]],[ex,"expression","what your full birth name says you're built to do",NUM[ex]],[su,"soul urge","what your heart secretly wants (vowels)",NUM[su]],[pe,"personality","how people read you before they know you (consonants)",NUM[pe]],[bdn,"birthday gift","the talent you were handed on day one",NUM[bdn]],[mat,"maturity","who you grow into after 35–40",NUM[mat]],[py,"personal year "+now.getFullYear(),"the energy of your year right now",NUM[py]]];
+ $('nums').innerHTML=cards.map(([n,k,why,M])=>`<div><div class="n">${n}</div><div class="k">${esc(k)} — ${esc(why)}</div><div class="t">${esc(M[0])}</div><p>${esc(M[1])}</p></div>`).join('');
+
+ /* strip */
+ $('strip').innerHTML=words(o.full).map(w=>[...w].map((l,i)=>`<span class="${isV(w,i)?'v':''}">${l}<b>${PY[l]}</b></span>`).join('')).join('<i></i>');
+ const fw=words(o.nick||o.full)[0]||"",letters=[...clean(o.full)].filter(l=>PY[l]);
+ const fv=[...fw].find((l,i)=>isV(fw,i));
+ const counts={};letters.forEach(l=>counts[PY[l]]=(counts[PY[l]]||0)+1);
+ const miss=[1,2,3,4,5,6,7,8,9].filter(n=>!counts[n]);const top=Math.max(...Object.values(counts));const hp=Object.keys(counts).filter(k=>counts[k]==top);
+ $('keys').innerHTML=[
+  [`cornerstone: ${fw[0]}`,`the first letter of your name is how you approach everything — ${LET[fw[0]]}.`],
+  [`capstone: ${fw.at(-1)}`,`the last letter is how you finish things — ${LET[fw.at(-1)]}.`],
+  fv?[`first vowel: ${fv}`,`your gut reaction, the first feeling before thought — ${LET[fv]}.`]:null,
+  [`hidden passion: ${hp.join(' & ')}`,`the number that shows up most in your name (${top}×) — a talent you keep coming back to: ${NUM[hp[0]][0]}.`]
+ ].filter(Boolean).map(([b,p])=>`<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
+ const chSum=letters.reduce((a,l)=>a+(CH[l]||0),0),fSum=[...fw].reduce((a,l)=>a+(CH[l]||0),0);
+ $('chal').innerHTML=[
+  [`chaldean name number: ${chSum} → ${red1(chSum)}`,`the older babylonian system, based on sound vibration. your full birth name's compound is ${chSum}, root ${red1(chSum)} — ${NUM[red1(chSum)][0]}.`],
+  [`chaldean, the name you use: ${fSum} → ${red1(fSum)}`,`the name people call you every day carries its own frequency — ${NUM[red1(fSum)][0]}. if it differs from your birth name, you're living a slightly different code than you were given.`],
+  [`karmic lessons: ${miss.length?miss.join(', '):'none'}`,miss.length?`numbers missing from your name are skills this life asks you to build: ${miss.map(n=>LESS[n]).join('; ')}.`:`every number 1–9 shows up in your name — a rare, well-rounded spread.`]
+ ].map(([b,p])=>`<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
+
+ /* chart */
+ const A=window.Astronomy;
+ const ZA=["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];
+ const zy=(o.m<2||(o.m==2&&o.d<4))?o.y-1:o.y;const zodiac=ZA[((zy-4)%12+12)%12];
+ if(!A){$('chn').textContent="the planet calculator didn't load — refresh the page to see your chart.";$('pl').innerHTML="";}
+ else{
+  const ms=toUTC(o.y,o.m,o.d,o.hh,o.mm,o.place);const ch=chart(ms,o.hasT?o.place.lat:null,o.place.lon);
+  const deg=l=>`${Math.floor(l%30)}° ${SIGN[Math.floor(l/30)]}`;
+  const items=ch.P.map((p,i)=>[BODY[i][0],BODY[i][1],p.lam]);
+  if(ch.asc!=null)items.splice(1,0,["Rising","how you come across, your first impression",ch.asc]);
+  $('pl').innerHTML=items.map(([b,k,l])=>`<div><div class="k">${esc(b)} — ${esc(k)}</div><div class="s">${deg(l)}</div><p>${esc(SD[Math.floor(l/30)])}.</p></div>`).join('')+`<div><div class="k">chinese zodiac — solar-year method</div><div class="s">${zodiac}</div><p>born in a ${zodiac.toLowerCase()} year.</p></div>`;
+  $('chn').textContent=o.hasT?`calculated for ${o.place.name}, tropical zodiac.`:`no birth time, so this is set for noon: your moon could be a few degrees off (and may sit in the next or previous sign), and rising isn't shown.`;
+  if(o.hasT){
+   $('mp').innerHTML=drawMap(ch);
+   $('leg').innerHTML=BODY.map(([b])=>`<span><i style="background:${LC[b]}"></i>${b}</span>`).join('')+`<span>solid: overhead (MC) / rising (AC) · dashed: underfoot (IC) / setting (DC)</span>`;
+   const H=cityHits(ch);const best=H.filter(h=>h.score>0.4).sort((a,b)=>b.score-a.score).slice(0,9);const mx=best[0]?.score||1;
+   $('cit').innerHTML=best.length?best.map(h=>{const good=h.hits.filter(x=>W[x.b]).sort((a,b)=>a.km-b.km);const g=good[0];
+    return `<div><b>${esc(h.c[0])}</b><small>${esc(h.c[1])}</small><div class="bar"><i style="width:${Math.round(h.score/mx*100)}%"></i></div><p>${good.slice(0,2).map(x=>`${x.b} ${ANG[x.ang][0]}, ${Math.round(x.km)} km away`).join(' · ')}. expect ${LTHEME[g.b]} — showing up in ${ANG[g.ang][1]}.</p></div>`}).join('')
+    :`<p>none of the 130+ cities in this list sit close to your benefic lines — follow the lines on the map to smaller places along them.</p>`;
+   const hard=H.map(h=>({c:h.c,x:h.hits.filter(x=>x.b=="Saturn"||x.b=="Mars").sort((a,b)=>a.km-b.km)[0]})).filter(h=>h.x&&h.x.km<350).sort((a,b)=>a.x.km-b.x.km).slice(0,6);
+   $('caut').innerHTML=hard.length?`<h4>intense zones</h4><p>${hard.map(h=>`${esc(h.c[0])} (${h.x.b} ${ANG[h.x.ang][0]})`).join(' · ')}. not "bad" — just heavy. great for discipline and ambition, harder for rest and romance.</p>`:"";
+   $('mapsec').classList.add('on');$('notime').style.display="none";
+  }else{$('mapsec').classList.remove('on');$('notime').style.display="block"}
+ }
+ $('r').classList.add('on');$('cp').hidden=false;$('again').hidden=false;
+ $('lt').textContent="you're on the list. i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper — you'll hear first.";
+ last=`my reality code 🔑\nlife path ${lp} (${NUM[lp][0]}) · expression ${ex} · soul urge ${su} · personality ${pe}\nchaldean name number ${red1(chSum)} · personal year ${py}\n`+[...document.querySelectorAll('#pl .s')].slice(0,3).map(s=>s.textContent).join(' · ')+`\ndecode yours — michaela lallouz`;
+ $('r').scrollIntoView({behavior:"smooth"});
+}
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('cpm').textContent="copied — paste it anywhere."}catch(e){$('cpm').textContent="couldn't copy here — screenshot it instead."}});
+$('again').addEventListener('click',()=>{$('f').reset();$('bt').disabled=false;$('r').classList.remove('on');$('mapsec').classList.remove('on');$('notime').style.display="none";drawWheel();$('top').scrollIntoView({behavior:"smooth"})});
+}
+</script>
+</body>
+</html>
