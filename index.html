@@ -43,12 +43,30 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
 .err{color:#b3261e;font-size:14px;min-height:1em}
 .manual{display:none}.manual.on{display:contents}
 .wheel svg{width:100%;height:auto;display:block}
+.brand span{opacity:.7}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:14px;font-weight:500;padding:0;margin-bottom:5px}legend small{font-weight:400;color:#7a5560}
+.sel3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:8px}
+select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a5560' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px}
+select:invalid,select.empty{color:#9b8288}
+.chk input{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-height:24px;padding:0;border:2px solid #c9a9b0;border-radius:7px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--acc);border-color:var(--acc)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.chk input:disabled+*{opacity:.5}
+#btf.off{opacity:.45}
+@media(max-width:860px){.hg{gap:28px}.wheel{order:0;max-width:300px}}
+@media(max-width:560px){
+ .hero{padding:14px 0 36px}.nav{padding-bottom:18px}.nav nav{display:none}.brand{font-size:18px}
+ .hero h1{font-size:36px}.hero p.lede{font-size:16px;margin-bottom:18px}
+ form{padding:16px;gap:12px;border-radius:16px}
+ .w{padding:0 16px}
+}
 .wheel text{font-family:Fraunces,serif}
 .lt{transition:fill .4s}
 </style>
 <header class="hero">
  <div class="w">
-  <div class="nav"><a class="brand" href="#top">decode / michaela lallouz</a><nav><a href="#how">how it works</a><a href="#list">the book</a></nav></div>
+  <div class="nav"><a class="brand" href="#top">@mikadontlouz <span>/ michaela lallouz</span></a><nav><a href="#how">how it works</a><a href="#list">the book</a></nav></div>
   <div class="hg" id="top">
    <div>
     <h1>your name is a code. let's crack it.</h1>
@@ -56,9 +74,9 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
     <form id="f" novalidate>
      <label class="full">full birth name <small>exactly as on your birth certificate</small><input id="fn" autocomplete="name" required placeholder="e.g. Ava Marie Rosen"></label>
      <label>name you go by now <small>optional</small><input id="nn" autocomplete="nickname" placeholder="e.g. Ava"></label>
-     <label>hebrew name <small>optional, in hebrew letters</small><input id="hn" dir="rtl" lang="he" placeholder="e.g. שולמית"></label>
-     <label>birthday<input id="bd" type="date" required></label>
-     <label>birth time <small>from your birth certificate</small><input id="bt" type="time"></label>
+     <label>hebrew name <small>optional, in hebrew letters</small><input id="hn" dir="rtl" lang="he" placeholder="שולמית"></label>
+     <fieldset class="full"><legend>birthday</legend><div class="sel3"><select id="bm" aria-label="birth month"></select><select id="bdy" aria-label="birth day"></select><select id="by" aria-label="birth year"></select></div></fieldset>
+     <fieldset class="full" id="btf"><legend>birth time <small>from your birth certificate</small></legend><div class="sel3"><select id="bh" aria-label="birth hour"></select><select id="bmi" aria-label="birth minute"></select><select id="bap" aria-label="am or pm"><option value="">am/pm</option><option>am</option><option>pm</option></select></div></fieldset>
      <label class="chk full"><input id="nt" type="checkbox"> i don't know my birth time (you'll still get your numbers + most of your chart)</label>
      <label class="full">city you were born in<input id="city" list="cl" autocomplete="off" required placeholder="start typing — e.g. Montreal"></label>
      <datalist id="cl"></datalist>
@@ -169,6 +187,9 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
 #mapsec .sub{color:#d9b9c0}
 .map{background:#14060c;border-radius:16px;padding:10px;margin:18px 0 10px}
 .map svg{width:100%;height:auto;display:block}
+.swipe{display:none;font-size:13px;color:#d9b9c0;margin:-4px 0 10px}
+@media(max-width:640px){.map{overflow-x:auto;padding:6px}.map svg{width:680px;max-width:none}.swipe{display:block}.leg{font-size:13px;gap:10px}#mapsec{padding:40px 0}}
+@media(max-width:560px){.big .n{font-size:44px}.big>div{padding:16px}#r{padding:36px 0 10px}.strip span{width:38px;height:50px;font-size:19px}.blk{margin-bottom:36px}.blk>h3{font-size:24px}#how,#src,#list{padding:40px 0}.heb .he{font-size:26px}}
 .leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-bottom:28px}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:18px;height:3px;border-radius:2px;display:block}
 .cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -184,6 +205,7 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
  <h3>where on earth you'd thrive</h3>
  <p class="sub">each line is where one of your planets was rising, setting, overhead or underfoot the moment you were born. live near a line and you feel that planet loud.</p>
  <div class="map"><svg id="mp" viewBox="0 0 720 330" role="img" aria-label="world map with your planetary lines"></svg></div>
+ <p class="swipe">swipe the map sideways to see the whole world →</p>
  <div class="leg" id="leg"></div>
  <div class="cities" id="cit"></div>
  <div id="caut"></div>
@@ -229,7 +251,7 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
  <div class="row"><button class="ghost" id="cp" type="button" hidden>copy my reading</button><button class="ghost" id="again" type="button" hidden>decode someone else</button></div>
  <p class="note" id="cpm" role="status"></p>
 </div></section>
-<footer><div class="w"><span>made by michaela lallouz (mika) · mikadontlouz.com</span><span>for reflection and fun, not life, legal or money advice.</span></div></footer>
+<footer><div class="w"><span>made by michaela lallouz · <a href="https://x.com/mikadontlouz">@mikadontlouz</a></span><span>for reflection and fun, not life, legal or money advice.</span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5.4.11/dist/bundle.min.js"></script>
@@ -247,7 +269,17 @@ const key=c=>c[0]+", "+c[1];
 $('cl').innerHTML=C.map(c=>`<option value="${esc(key(c))}">`).join('')+'<option value="somewhere else">';
 const findCity=v=>C.find(c=>key(c).toLowerCase()==v.trim().toLowerCase())||C.find(c=>c[0].toLowerCase()==v.trim().toLowerCase());
 $('city').addEventListener('input',()=>{const v=$('city').value.trim();$('man').classList.toggle('on',!!v&&!findCity(v)&&(v.toLowerCase()=='somewhere else'||v.length>2&&!C.some(c=>key(c).toLowerCase().startsWith(v.toLowerCase()))))});
-$('nt').addEventListener('change',()=>{$('bt').disabled=$('nt').checked});
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const opts=(ph,arr)=>`<option value="">${ph}</option>`+arr.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const rng=(a,b,f=x=>x)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
+$('bm').innerHTML=opts("month",MN.map((n,i)=>[i+1,n]));
+$('bdy').innerHTML=opts("day",rng(1,31));
+$('by').innerHTML=opts("year",rng(1920,new Date().getFullYear()).reverse());
+$('bh').innerHTML=opts("hour",rng(1,12));
+$('bmi').innerHTML=opts("min",rng(0,59,x=>String(x).padStart(2,'0')));
+const tint=()=>document.querySelectorAll('select').forEach(s=>s.classList.toggle('empty',!s.value));
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',tint));tint();
+$('nt').addEventListener('change',()=>{const off=$('nt').checked;['bh','bmi','bap'].forEach(i=>$(i).disabled=off);$('btf').classList.toggle('off',off)});
 
 /* ---------- letter wheel ---------- */
 const PY={};"AJS BKT CLU DMV ENW FOX GPY HQZ IR".split(' ').forEach((g,i)=>[...g].forEach(l=>PY[l]=i+1));
@@ -401,7 +433,11 @@ function renderHebrew(o,h,nums){
 let last="";
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();$('er').textContent="";
- const full=$('fn').value.trim(),nick=$('nn').value.trim(),hn=$('hn').value,bd=$('bd').value,bt=$('bt').value,noT=$('nt').checked,cv=$('city').value.trim(),em=$('em').value.trim();
+ const pad=n=>String(n).padStart(2,'0'),Y=$('by').value,Mo=$('bm').value,D=$('bdy').value,Hh=$('bh').value,Mi=$('bmi').value,AP=$('bap').value;
+ if(Y&&Mo&&D&&+D>new Date(+Y,+Mo,0).getDate())return $('er').textContent=`${MN[Mo-1].toLowerCase()} ${Y} only has ${new Date(+Y,+Mo,0).getDate()} days.`;
+ const bd=Y&&Mo&&D?`${Y}-${pad(Mo)}-${pad(D)}`:"",bt=Hh&&Mi!==""&&AP?`${pad((+Hh%12)+(AP=="pm"?12:0))}:${pad(Mi)}`:"";
+ if(!$('nt').checked&&(Hh||Mi!==""||AP)&&!bt)return $('er').textContent="finish your birth time — hour, minute and am/pm.";
+ const full=$('fn').value.trim(),nick=$('nn').value.trim(),hn=$('hn').value,noT=$('nt').checked,cv=$('city').value.trim(),em=$('em').value.trim();
  if(words(full).length<1)return $('er').textContent="add your full birth name.";
  if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return $('er').textContent="add your birthday.";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return $('er').textContent="add a real email so i can reach you.";
@@ -486,7 +522,7 @@ function render(o){
  $('r').scrollIntoView({behavior:"smooth"});
 }
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('cpm').textContent="copied — paste it anywhere."}catch(e){$('cpm').textContent="couldn't copy here — screenshot it instead."}});
-$('again').addEventListener('click',()=>{$('f').reset();$('bt').disabled=false;$('r').classList.remove('on');$('mapsec').classList.remove('on');$('notime').style.display="none";drawWheel();$('top').scrollIntoView({behavior:"smooth"})});
+$('again').addEventListener('click',()=>{$('f').reset();['bh','bmi','bap'].forEach(i=>$(i).disabled=false);$('btf').classList.remove('off');tint();$('r').classList.remove('on');$('mapsec').classList.remove('on');$('notime').style.display="none";drawWheel();$('top').scrollIntoView({behavior:"smooth"})});
 }
 </script>
 </body>
