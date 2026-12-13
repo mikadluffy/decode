@@ -71,7 +71,12 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
 .priv{display:flex;gap:10px;align-items:flex-start;background:#f6e9e6;border:1px solid #e6d2d4;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#2a0c17}
 .priv svg{flex:none;margin-top:1px}.priv b{font-weight:600}
 #inst{margin-top:6px}
-.manual{display:none}.manual.on{display:contents}
+.cityw{position:relative;display:grid;gap:6px;font-weight:500;font-size:14px}
+#sug{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid #e6d2d4;border-radius:12px;box-shadow:0 12px 30px rgba(42,12,23,.18);z-index:20;max-height:320px;overflow:auto}
+#sug li{padding:11px 12px;border-radius:8px;cursor:pointer;font-weight:500;color:#2a0c17;font-size:16px}
+#sug li small{font-weight:400;color:#7a5560;margin-left:6px}
+#sug li[aria-selected=true],#sug li:hover{background:#f6e9e6}
+.cityhint{font-weight:400;color:#7a5560;font-size:13px}
 .wheel svg{width:100%;height:auto;display:block}
 .brand span{opacity:.7}
 fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -109,13 +114,7 @@ select:invalid,select.empty{color:#9b8288}
      <fieldset class="full"><legend>birthday</legend><div class="sel3"><select id="bm" aria-label="birth month"></select><select id="bdy" aria-label="birth day"></select><select id="by" aria-label="birth year"></select></div></fieldset>
      <fieldset class="full" id="btf"><legend>birth time <small>if you know it</small></legend><div class="sel3"><select id="bh" aria-label="birth hour"></select><select id="bmi" aria-label="birth minute"></select><select id="bap" aria-label="am or pm"><option value="">am/pm</option><option>am</option><option>pm</option></select></div></fieldset>
      <label class="chk full"><input id="nt" type="checkbox"> i don't know my birth time (you'll still get your numbers + most of your chart)</label>
-     <label class="full">city you were born in<input id="city" list="cl" autocomplete="off" required placeholder="start typing — e.g. Montreal"></label>
-     <datalist id="cl"></datalist>
-     <div class="manual full" id="man">
-      <label>latitude <small>north +, south −</small><input id="mlat" inputmode="decimal" placeholder="45.50"></label>
-      <label>longitude <small>east +, west −</small><input id="mlon" inputmode="decimal" placeholder="-73.57"></label>
-      <label class="full">utc offset at your birth <small>e.g. -5 for new york in winter</small><input id="moff" inputmode="decimal" placeholder="-5"></label>
-     </div>
+     <div class="full cityw"><label for="city">city you were born in <small>start typing, then tap your city</small></label><input id="city" autocomplete="off" autocapitalize="words" spellcheck="false" required placeholder="e.g. Smithtown" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><ul id="sug" role="listbox" hidden></ul><small id="cityhint" class="cityhint">small town not showing up? pick the closest bigger city near it. your chart barely changes.</small></div>
      <div class="priv full" id="priv"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#b07a1e" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="3" fill="#b07a1e"/></svg><span><b>your info stays on your phone.</b> your name, birthday, birth time and city are decoded right here on your device. they're never sent to me or saved anywhere, and there's no sign-up. i can't see them.</span></div>
      <div class="err full" id="er" role="alert"></div>
      <button class="go full" type="submit">decode me</button>
@@ -271,6 +270,7 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div><h3>chinese astrology</h3><div class="o">chinese zodiac · sexagenary cycle</div><p>your animal, element (wood, fire, earth, metal, water) and yin or yang, by the solar year starting at lichun, around february 4.</p></div>
   <div><h3>kabbalah</h3><div class="o">sefer yetzirah · gematria</div><p>each hebrew month carries a letter, sign, tribe and sense from the <a href="https://www.sefaria.org/Sefer_Yetzirah">sefer yetzirah</a>. gematria gives each hebrew letter a number (aleph 1 to tav 400), used to decode your parasha and hebrew name.</p></div>
   <div><h3>hebrew calendar & parasha</h3><div class="o">jewish lunisolar calendar · weekly torah cycle</div><p>your hebrew (lunar) birthday, with the day starting at sunset, and the torah portion read on the shabbat of your birth week — diaspora or israel schedule. calculated with <a href="https://www.hebcal.com">hebcal</a>.</p></div>
+  <div><h3>birth cities</h3><div class="o">geonames · 64,000+ cities</div><p>city coordinates from <a href="https://www.geonames.org">geonames</a> (cc by 4.0), timezones matched to each city so daylight saving at your birth is handled for you. the list lives on this site and is searched on your device.</p></div>
   <div><h3>astrocartography</h3><div class="o">jim lewis, 1970s</div><p>each planet's rising, setting, overhead (MC) and underfoot (IC) lines at your birth moment, projected onto the globe. planet positions come from <a href="https://github.com/cosinekitty/astronomy">astronomy engine</a>, a nasa-grade ephemeris.</p></div>
  </div>
 </div></section>
@@ -297,9 +297,36 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- cities [name, country, lat, lon, tz] ---------- */
 const C=[["New York","USA",40.71,-74.01,"America/New_York"],["Los Angeles","USA",34.05,-118.24,"America/Los_Angeles"],["Miami","USA",25.76,-80.19,"America/New_York"],["Chicago","USA",41.88,-87.63,"America/Chicago"],["Austin","USA",30.27,-97.74,"America/Chicago"],["Houston","USA",29.76,-95.37,"America/Chicago"],["Dallas","USA",32.78,-96.8,"America/Chicago"],["Denver","USA",39.74,-104.99,"America/Denver"],["Phoenix","USA",33.45,-112.07,"America/Phoenix"],["Las Vegas","USA",36.17,-115.14,"America/Los_Angeles"],["San Francisco","USA",37.77,-122.42,"America/Los_Angeles"],["San Diego","USA",32.72,-117.16,"America/Los_Angeles"],["Seattle","USA",47.61,-122.33,"America/Los_Angeles"],["Atlanta","USA",33.75,-84.39,"America/New_York"],["Boston","USA",42.36,-71.06,"America/New_York"],["Washington DC","USA",38.91,-77.04,"America/New_York"],["Philadelphia","USA",39.95,-75.17,"America/New_York"],["Nashville","USA",36.16,-86.78,"America/Chicago"],["New Orleans","USA",29.95,-90.07,"America/Chicago"],["Detroit","USA",42.33,-83.05,"America/Detroit"],["Orlando","USA",28.54,-81.38,"America/New_York"],["Honolulu","USA",21.31,-157.86,"Pacific/Honolulu"],["Anchorage","USA",61.22,-149.9,"America/Anchorage"],["Montreal","Canada",45.5,-73.57,"America/Toronto"],["Toronto","Canada",43.65,-79.38,"America/Toronto"],["Vancouver","Canada",49.28,-123.12,"America/Vancouver"],["Calgary","Canada",51.05,-114.07,"America/Edmonton"],["Ottawa","Canada",45.42,-75.7,"America/Toronto"],["Quebec City","Canada",46.81,-71.21,"America/Toronto"],["Halifax","Canada",44.65,-63.57,"America/Halifax"],["Winnipeg","Canada",49.9,-97.14,"America/Winnipeg"],["Mexico City","Mexico",19.43,-99.13,"America/Mexico_City"],["Tulum","Mexico",20.21,-87.47,"America/Cancun"],["Havana","Cuba",23.11,-82.37,"America/Havana"],["San Juan","Puerto Rico",18.47,-66.11,"America/Puerto_Rico"],["Kingston","Jamaica",17.97,-76.79,"America/Jamaica"],["Port-au-Prince","Haiti",18.59,-72.31,"America/Port-au-Prince"],["Panama City","Panama",8.98,-79.52,"America/Panama"],["Bogotá","Colombia",4.71,-74.07,"America/Bogota"],["Medellín","Colombia",6.24,-75.58,"America/Bogota"],["Caracas","Venezuela",10.48,-66.9,"America/Caracas"],["Lima","Peru",-12.05,-77.04,"America/Lima"],["Santiago","Chile",-33.45,-70.67,"America/Santiago"],["Buenos Aires","Argentina",-34.6,-58.38,"America/Argentina/Buenos_Aires"],["São Paulo","Brazil",-23.55,-46.63,"America/Sao_Paulo"],["Rio de Janeiro","Brazil",-22.91,-43.17,"America/Sao_Paulo"],["London","UK",51.51,-0.13,"Europe/London"],["Manchester","UK",53.48,-2.24,"Europe/London"],["Edinburgh","UK",55.95,-3.19,"Europe/London"],["Dublin","Ireland",53.35,-6.26,"Europe/Dublin"],["Reykjavik","Iceland",64.15,-21.94,"Atlantic/Reykjavik"],["Paris","France",48.86,2.35,"Europe/Paris"],["Nice","France",43.7,7.27,"Europe/Paris"],["Marseille","France",43.3,5.37,"Europe/Paris"],["Lyon","France",45.76,4.84,"Europe/Paris"],["Monaco","Monaco",43.74,7.42,"Europe/Monaco"],["Brussels","Belgium",50.85,4.35,"Europe/Brussels"],["Antwerp","Belgium",51.22,4.4,"Europe/Brussels"],["Amsterdam","Netherlands",52.37,4.9,"Europe/Amsterdam"],["Berlin","Germany",52.52,13.4,"Europe/Berlin"],["Munich","Germany",48.14,11.58,"Europe/Berlin"],["Frankfurt","Germany",50.11,8.68,"Europe/Berlin"],["Zurich","Switzerland",47.38,8.54,"Europe/Zurich"],["Geneva","Switzerland",46.2,6.14,"Europe/Zurich"],["Vienna","Austria",48.21,16.37,"Europe/Vienna"],["Prague","Czechia",50.08,14.44,"Europe/Prague"],["Copenhagen","Denmark",55.68,12.57,"Europe/Copenhagen"],["Stockholm","Sweden",59.33,18.07,"Europe/Stockholm"],["Oslo","Norway",59.91,10.75,"Europe/Oslo"],["Helsinki","Finland",60.17,24.94,"Europe/Helsinki"],["Warsaw","Poland",52.23,21.01,"Europe/Warsaw"],["Budapest","Hungary",47.5,19.04,"Europe/Budapest"],["Bucharest","Romania",44.43,26.1,"Europe/Bucharest"],["Madrid","Spain",40.42,-3.7,"Europe/Madrid"],["Barcelona","Spain",41.39,2.17,"Europe/Madrid"],["Ibiza","Spain",38.91,1.43,"Europe/Madrid"],["Lisbon","Portugal",38.72,-9.14,"Europe/Lisbon"],["Rome","Italy",41.9,12.5,"Europe/Rome"],["Milan","Italy",45.46,9.19,"Europe/Rome"],["Florence","Italy",43.77,11.26,"Europe/Rome"],["Athens","Greece",37.98,23.73,"Europe/Athens"],["Istanbul","Türkiye",41.01,28.98,"Europe/Istanbul"],["Kyiv","Ukraine",50.45,30.52,"Europe/Kiev"],["Moscow","Russia",55.76,37.62,"Europe/Moscow"],["Tel Aviv","Israel",32.09,34.78,"Asia/Jerusalem"],["Jerusalem","Israel",31.77,35.21,"Asia/Jerusalem"],["Beirut","Lebanon",33.89,35.5,"Asia/Beirut"],["Casablanca","Morocco",33.57,-7.59,"Africa/Casablanca"],["Marrakech","Morocco",31.63,-8.01,"Africa/Casablanca"],["Tunis","Tunisia",36.81,10.18,"Africa/Tunis"],["Algiers","Algeria",36.75,3.06,"Africa/Algiers"],["Cairo","Egypt",30.04,31.24,"Africa/Cairo"],["Lagos","Nigeria",6.52,3.38,"Africa/Lagos"],["Accra","Ghana",5.6,-0.19,"Africa/Accra"],["Dakar","Senegal",14.72,-17.47,"Africa/Dakar"],["Addis Ababa","Ethiopia",9.03,38.74,"Africa/Addis_Ababa"],["Nairobi","Kenya",-1.29,36.82,"Africa/Nairobi"],["Johannesburg","South Africa",-26.2,28.05,"Africa/Johannesburg"],["Cape Town","South Africa",-33.92,18.42,"Africa/Johannesburg"],["Dubai","UAE",25.2,55.27,"Asia/Dubai"],["Abu Dhabi","UAE",24.45,54.38,"Asia/Dubai"],["Doha","Qatar",25.29,51.53,"Asia/Qatar"],["Riyadh","Saudi Arabia",24.71,46.68,"Asia/Riyadh"],["Tehran","Iran",35.69,51.39,"Asia/Tehran"],["Karachi","Pakistan",24.86,67.01,"Asia/Karachi"],["Mumbai","India",19.08,72.88,"Asia/Kolkata"],["Delhi","India",28.61,77.21,"Asia/Kolkata"],["Bangalore","India",12.97,77.59,"Asia/Kolkata"],["Goa","India",15.5,73.83,"Asia/Kolkata"],["Colombo","Sri Lanka",6.93,79.86,"Asia/Colombo"],["Kathmandu","Nepal",27.72,85.32,"Asia/Kathmandu"],["Bangkok","Thailand",13.76,100.5,"Asia/Bangkok"],["Phuket","Thailand",7.88,98.39,"Asia/Bangkok"],["Bali","Indonesia",-8.65,115.22,"Asia/Makassar"],["Jakarta","Indonesia",-6.21,106.85,"Asia/Jakarta"],["Singapore","Singapore",1.35,103.82,"Asia/Singapore"],["Kuala Lumpur","Malaysia",3.14,101.69,"Asia/Kuala_Lumpur"],["Ho Chi Minh City","Vietnam",10.82,106.63,"Asia/Ho_Chi_Minh"],["Manila","Philippines",14.6,120.98,"Asia/Manila"],["Hong Kong","Hong Kong",22.32,114.17,"Asia/Hong_Kong"],["Shanghai","China",31.23,121.47,"Asia/Shanghai"],["Beijing","China",39.9,116.41,"Asia/Shanghai"],["Taipei","Taiwan",25.03,121.57,"Asia/Taipei"],["Seoul","South Korea",37.57,126.98,"Asia/Seoul"],["Tokyo","Japan",35.68,139.69,"Asia/Tokyo"],["Osaka","Japan",34.69,135.5,"Asia/Tokyo"],["Sydney","Australia",-33.87,151.21,"Australia/Sydney"],["Melbourne","Australia",-37.81,144.96,"Australia/Melbourne"],["Brisbane","Australia",-27.47,153.03,"Australia/Brisbane"],["Perth","Australia",-31.95,115.86,"Australia/Perth"],["Auckland","New Zealand",-36.85,174.76,"Pacific/Auckland"]];
 const key=c=>c[0]+", "+c[1];
-$('cl').innerHTML=C.map(c=>`<option value="${esc(key(c))}">`).join('')+'<option value="somewhere else">';
-const findCity=v=>C.find(c=>key(c).toLowerCase()==v.trim().toLowerCase())||C.find(c=>c[0].toLowerCase()==v.trim().toLowerCase());
-$('city').addEventListener('input',()=>{const v=$('city').value.trim();$('man').classList.toggle('on',!!v&&!findCity(v)&&(v.toLowerCase()=='somewhere else'||v.length>2&&!C.some(c=>key(c).toLowerCase().startsWith(v.toLowerCase()))))});
+/* full birth-city list (64k cities, geonames). loaded from this site only when needed, searched on your device */
+const fold=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9, ]/g,' ').replace(/\s+/g,' ').trim();
+let BIG=null,bigP=null,picked=null;
+const loadBig=()=>bigP||(bigP=fetch('lib/cities.json').then(r=>r.json()).then(d=>{BIG=d.c.map(x=>{const lab=x[0]+(x[2]?", "+x[2]:""),cty=d.cc[x[1]]||x[1];return {n:fold(x[0]),full:fold(lab+", "+cty),t:[lab,cty,x[3],x[4],d.tz[x[5]]]}});return BIG}).catch(()=>{bigP=null;return null}));
+const searchBig=(v,max)=>{const q=fold(v);if(!BIG||q.length<2)return[];const [nm,...rest]=q.split(',').map(x=>x.trim());const r=rest.join(' ');const out=[],seen=new Set();
+ const ok=b=>!r||b.full.includes(r);
+ for(const b of BIG){if(b.n===nm&&ok(b)){out.push(b.t);seen.add(b)}if(out.length>=max)return out}
+ for(const b of BIG){if(!seen.has(b)&&b.n.startsWith(nm)&&ok(b)){out.push(b.t);if(out.length>=max)break}}
+ return out};
+const findCity=v=>{v=v.trim();if(!v)return null;if(picked&&key(picked)===v)return picked;
+ if(BIG){const q=fold(v);const ex=BIG.find(b=>b.full===q)||BIG.find(b=>fold(b.t[0])===q)||BIG.find(b=>b.n===q);if(ex)return ex.t}
+ return C.find(c=>key(c).toLowerCase()==v.toLowerCase())||C.find(c=>c[0].toLowerCase()==v.toLowerCase())||null};
+{const inp=$('city'),ul=$('sug');let items=[],act=-1;
+ const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false');act=-1};
+ const choose=t=>{picked=t;inp.value=key(t);close();tint&&tint()};
+ const draw=()=>{const v=inp.value;if(fold(v).length<2){items=[];return close()}
+  items=searchBig(v,8);if(!items.length&&!BIG)items=C.filter(c=>fold(key(c)).startsWith(fold(v))).slice(0,8);
+  if(!items.length){ul.innerHTML='<li aria-disabled="true" style="cursor:default;color:#7a5560">no match yet. try the closest bigger city.</li>'}
+  else ul.innerHTML=items.map((t,i)=>`<li role="option" id="s${i}" aria-selected="${i==act}" data-i="${i}">${esc(t[0])}<small>${esc(t[1])}</small></li>`).join('');
+  ul.hidden=false;inp.setAttribute('aria-expanded','true')};
+ inp.addEventListener('focus',()=>{loadBig();if(matchMedia('(max-width:700px)').matches)setTimeout(()=>inp.scrollIntoView({block:'start',behavior:'smooth'}),250)});
+ inp.addEventListener('input',()=>{picked=null;act=-1;if(BIG)draw();else loadBig().then(draw)});
+ inp.addEventListener('keydown',e=>{if(ul.hidden||!items.length)return;
+  if(e.key=='ArrowDown'){act=(act+1)%items.length;e.preventDefault();draw()}
+  else if(e.key=='ArrowUp'){act=(act-1+items.length)%items.length;e.preventDefault();draw()}
+  else if(e.key=='Enter'){e.preventDefault();choose(items[act<0?0:act])}
+  else if(e.key=='Escape')close()});
+ ul.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();choose(items[+li.dataset.i])}});
+ inp.addEventListener('blur',()=>setTimeout(close,150));
+}
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const opts=(ph,arr)=>`<option value="">${ph}</option>`+arr.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 const rng=(a,b,f=x=>x)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
@@ -464,12 +491,11 @@ $('f').addEventListener('submit',async e=>{
  const full=$('fn').value.trim(),nick=$('nn').value.trim(),hn=$('hn').value,noT=$('nt').checked,cv=$('city').value.trim();
  if(words(full).length<1)return $('er').textContent="add your name.";
  if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return $('er').textContent="add your birthday.";
- let place=null;const c=findCity(cv);
- if(c)place={name:key(c),lat:c[2],lon:c[3],tz:c[4]};
- else{const la=parseFloat($('mlat').value),lo=parseFloat($('mlon').value),of=parseFloat($('moff').value);
-  if(!cv)return $('er').textContent="add the city you were born in.";
-  if(isNaN(la)||isNaN(lo)||isNaN(of)){$('man').classList.add('on');return $('er').textContent="city not in my list — add its latitude, longitude and utc offset below (google \"[city] coordinates\").";}
-  place={name:cv,lat:la,lon:lo,off:of}}
+ if(!cv)return $('er').textContent="add the city you were born in.";
+ if(!BIG)await loadBig();
+ const c=findCity(cv);
+ if(!c)return $('er').textContent="can't find that city. start typing and tap it from the list, or pick the closest bigger city near it.";
+ const place={name:key(c),lat:c[2],lon:c[3],tz:c[4]};
  if(!noT&&!bt)return $('er').textContent="add your birth time, or tick \"i don't know\".";
  const [y,m,d]=bd.split('-').map(Number);const hasT=!noT&&!!bt;const [hh,mm]=hasT?bt.split(':').map(Number):[12,0];
  const first=words(nick||full)[0]||"";

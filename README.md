@@ -34,6 +34,7 @@ one html file, no backend, no build step.
 - hebrew dates and the parasha schedule come from [hebcal](https://github.com/hebcal/hebcal-es6) (diaspora schedule, or israel's if you were born there)
 - the hebrew day starts at sunset: if you were born after sunset at your birthplace, your hebrew birth date moves to the next day
 - adar rules: born in adar in a regular year → your birthday falls in adar ii in a leap year
+- birth cities: 64,000+ cities from [geonames](https://www.geonames.org) (cc by 4.0, via all-the-cities) with timezones from geo-tz, in `lib/cities.json`, searched in your browser
 - birth time is converted to UTC with the city's real historical timezone (daylight saving included)
 - rising sign uses the standard ascendant formula from local sidereal time and obliquity of the ecliptic
 - astrocartography lines: MC/IC where a planet's right ascension matches local sidereal time, AC/DC from the hour angle where the planet crosses the horizon at each latitude
