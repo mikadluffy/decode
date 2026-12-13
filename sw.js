@@ -1,6 +1,6 @@
 /* decode: offline support. caches the app so it opens without internet.
    bump VERSION whenever index.html or lib files change. */
-const VERSION = "decode-v1";
+const VERSION = "decode-v2";
 const CORE = [
   "./",
   "index.html",

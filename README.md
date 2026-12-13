@@ -41,7 +41,7 @@ one html file, no backend, no build step.
 ## privacy
 
 - your birth name, birthday, birth time, birth city and hebrew name are decoded **on your device** and never sent anywhere. there's no backend and no database.
-- the email box is optional. if you join the list, only your **email, first name and life path number** go to the mailing list (kit).
+- there's no email box, sign-up or account. nothing you type is collected.
 - the visit counter ([goatcounter](https://www.goatcounter.com)) is cookie-free and only counts events like "ran a reading", never what you typed.
 - the calculation libraries are hosted in this repo (`lib/`), so nothing about you goes to a third-party script.
 
