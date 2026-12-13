@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>decode your name</title>
-<meta name="claude:search" content="A free name and birthday decoder. Visitors enter their full birth name, birthday, birth time and birthplace plus an email, and get a numerology reading (life path, expression, soul urge, Chaldean name number, letter breakdown), their astrology placements, and an astrocartography map of the cities where their planetary lines fall. Deep wine-red mystical style with a letter wheel.">
+<meta name="claude:search" content="A free name and birthday decoder. Visitors enter their full birth name, birthday, birth time and birthplace plus an email, and get a numerology reading (life path, expression, soul urge, Chaldean name number, letter breakdown), their Hebrew lunar birthday and Torah portion (parasha) of their birth week with gematria, their astrology placements, and an astrocartography map of the cities where their planetary lines fall. Deep wine-red mystical style with a letter wheel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Frank+Ruhl+Libre:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf4ef,#1c0a12);--band:light-dark(#4a0f24,#2b1019);--ink:light-dark(#2a0c17,#f6e6e8);--soft:light-dark(#7a5560,#c8a7ae);--line:light-dark(#e6d2d4,#45222e);--acc:light-dark(#e2492f,#ff7a5c);--gold:light-dark(#b07a1e,#f0c36a);--card:light-dark(#fff,#24101a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -55,7 +55,8 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
     <p class="lede">put in the name on your birth certificate, your birthday and where you were born. you get your numbers, your chart, and the cities on earth where your energy runs strongest. free.</p>
     <form id="f" novalidate>
      <label class="full">full birth name <small>exactly as on your birth certificate</small><input id="fn" autocomplete="name" required placeholder="e.g. Ava Marie Rosen"></label>
-     <label class="full">name you go by now <small>optional</small><input id="nn" autocomplete="nickname" placeholder="e.g. Ava"></label>
+     <label>name you go by now <small>optional</small><input id="nn" autocomplete="nickname" placeholder="e.g. Ava"></label>
+     <label>hebrew name <small>optional, in hebrew letters</small><input id="hn" dir="rtl" lang="he" placeholder="e.g. שולמית"></label>
      <label>birthday<input id="bd" type="date" required></label>
      <label>birth time <small>from your birth certificate</small><input id="bt" type="time"></label>
      <label class="chk full"><input id="nt" type="checkbox"> i don't know my birth time (you'll still get your numbers + most of your chart)</label>
@@ -140,6 +141,21 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
   </div>
  </div>
 
+ <style>
+ .heb{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ .heb>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+ .heb .k{font-size:13px;color:var(--soft)}
+ .heb .s{font-family:Fraunces,serif;font-size:28px;line-height:1.15;margin:2px 0}
+ .heb .he{font-family:"Frank Ruhl Libre",Fraunces,serif;font-size:30px;color:var(--acc);direction:rtl;margin:2px 0 6px}
+ .heb p{margin:6px 0 0;font-size:15px}
+ .heb .cd{display:inline-block;background:var(--band);color:#f8e7ea;border-radius:99px;padding:4px 12px;font-size:14px;margin-top:8px}
+ .heb ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+ </style>
+ <div class="blk"><h3>your hebrew soul calendar</h3>
+  <p class="note" id="hbn"></p>
+  <div class="heb" id="heb"></div>
+ </div>
+
  <div class="blk"><h3>your chart</h3>
   <p class="note" id="chn"></p>
   <div class="pl" id="pl"></div>
@@ -183,6 +199,30 @@ input,select{width:100%;padding:11px 12px;border:1.5px solid #e0c9cd;border-radi
 footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color:var(--soft)}
 footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
+<style>
+#src{padding:52px 0;border-top:1px solid var(--line)}
+#src h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.sys{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin-top:22px}
+.sys h3{font-size:20px;margin-bottom:4px}
+.sys .o{font-size:13px;color:var(--acc);margin-bottom:6px}
+.sys p{margin:0;font-size:15px;color:var(--soft)}
+.sys a{color:var(--ink)}
+</style>
+<section id="src"><div class="w">
+ <h2>systems & sources</h2>
+ <p class="sub">every reading here comes from a real tradition. this is where each piece comes from.</p>
+ <div class="sys">
+  <div><h3>pythagorean numerology</h3><div class="o">greek · 6th century bce roots, modern western form</div><p>letters A–Z mapped 1–9 in order. used for life path, expression (full name), soul urge (vowels), personality (consonants), birthday, maturity and personal year. master numbers 11, 22, 33 are kept.</p></div>
+  <div><h3>chaldean numerology</h3><div class="o">babylonian / mesopotamian tradition</div><p>letters valued 1–8 by sound vibration (9 is held as sacred and not assigned). gives your compound and root name number, for your birth name and the name you use.</p></div>
+  <div><h3>western (tropical) astrology</h3><div class="o">hellenistic greek · ptolemy's tetrabiblos, 2nd century ce</div><p>sun, moon, rising, mercury, venus, mars, jupiter and saturn in the twelve signs, measured from the spring equinox.</p></div>
+  <div><h3>vedic (sidereal) astrology</h3><div class="o">jyotish · india</div><p>the same sky measured against the fixed stars (lahiri ayanamsa), so signs sit about 24° earlier. your moon's nakshatra, one of 27 lunar mansions, is the heart of a vedic reading.</p></div>
+  <div><h3>chinese astrology</h3><div class="o">chinese zodiac · sexagenary cycle</div><p>your animal, element (wood, fire, earth, metal, water) and yin or yang, by the solar year starting at lichun, around february 4.</p></div>
+  <div><h3>kabbalah</h3><div class="o">sefer yetzirah · gematria</div><p>each hebrew month carries a letter, sign, tribe and sense from the <a href="https://www.sefaria.org/Sefer_Yetzirah">sefer yetzirah</a>. gematria gives each hebrew letter a number (aleph 1 to tav 400), used to decode your parasha and hebrew name.</p></div>
+  <div><h3>hebrew calendar & parasha</h3><div class="o">jewish lunisolar calendar · weekly torah cycle</div><p>your hebrew (lunar) birthday, with the day starting at sunset, and the torah portion read on the shabbat of your birth week — diaspora or israel schedule. calculated with <a href="https://www.hebcal.com">hebcal</a>.</p></div>
+  <div><h3>astrocartography</h3><div class="o">jim lewis, 1970s</div><p>each planet's rising, setting, overhead (MC) and underfoot (IC) lines at your birth moment, projected onto the globe. planet positions come from <a href="https://github.com/cosinekitty/astronomy">astronomy engine</a>, a nasa-grade ephemeris.</p></div>
+ </div>
+</div></section>
+
 <section id="list"><div class="w">
  <h2>this is chapter one of the reality code.</h2>
  <p id="lt">i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper. drop your reading above and you're on the list — you'll hear first.</p>
@@ -192,6 +232,7 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <footer><div class="w"><span>made by michaela lallouz (mika) · mikadontlouz.com</span><span>for reflection and fun, not life, legal or money advice.</span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5.4.11/dist/bundle.min.js"></script>
 <script>
 {
 /* if you host this file on your own site, put your email tool's form endpoint here (kit, beehiiv, formspree…) */
@@ -255,6 +296,8 @@ const BODY=[["Sun","your core self"],["Moon","what you need to feel safe"],["Mer
 const LC={Sun:"#f0c36a",Moon:"#d8dbe6",Mercury:"#7fd1c7",Venus:"#ff8fb1",Mars:"#ff5a3c",Jupiter:"#b59cff",Saturn:"#8a8f9c"};
 const LTHEME={Sun:"confidence, visibility and vitality",Moon:"feeling at home, emotional ease, family",Mercury:"ideas, writing, deals and networking",Venus:"love, beauty, pleasure, being adored",Jupiter:"luck, growth, money and big opportunities",Mars:"drive and competition — and conflict",Saturn:"pressure, hard lessons and slow-earned respect"};
 const ANG={MC:["career line","career and public image"],IC:["home line","home, roots and private life"],AC:["rising line","how you show up and how people first see you"],DC:["partner line","relationships and who you attract"]};
+const NAK=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const CZD={Rat:"quick, resourceful, always finds the opening",Ox:"steady, strong, finishes what others start",Tiger:"brave, magnetic, made for big moves",Rabbit:"gentle, lucky, reads people perfectly",Dragon:"powerful, ambitious, born to lead",Snake:"wise, intuitive, quietly strategic",Horse:"free, energetic, needs open road",Goat:"creative, kind, an artist's soul",Monkey:"clever, inventive, a born problem-solver",Rooster:"sharp, confident, tells it like it is",Dog:"loyal, honest, protects their people",Pig:"generous, warm, enjoys the good life"};
 const W={Venus:3,Jupiter:3,Sun:2,Moon:1.5,Mercury:1};
 const rad=Math.PI/180,norm=a=>((a%360)+360)%360,dlon=(a,b)=>{let d=norm(a-b);return d>180?d-360:d};
 
@@ -301,11 +344,64 @@ async function save(rec){
  return false;
 }
 
+/* ---------- hebrew calendar + parasha ---------- */
+const PAR=[["בראשית","creation from nothing — you're here to start worlds"],["נח","building the ark: staying good when everything around you floods"],["לך לך","go to yourself — leaving the familiar to find your real path"],["וירא","hospitality, faith tested, being seen by the divine"],["חיי שרה","legacy, love and what outlives you"],["תולדות","twins, birthright and choosing which side of you leads"],["ויצא","the ladder dream — leaving home and building from nothing"],["וישלח","wrestling the angel and walking away with a new name"],["וישב","the dreamer: jealousy, the pit, and rising anyway"],["מקץ","from prison to palace — interpreting dreams, timing"],["ויגש","stepping forward, the reveal, family reconciled"],["ויחי","blessings, last words, each child's unique gift"],["שמות","names, identity and the call you can't ignore"],["וארא","signs and plagues — breaking a stubborn system"],["בא","the final push, the first moon, walking out free"],["בשלח","splitting the sea — trusting the jump before the path appears"],["יתרו","revelation at sinai, good advice from an outsider"],["משפטים","justice, fairness and how people treat each other"],["תרומה","building a home for the divine with what you give"],["תצוה","the eternal light, clothing that carries meaning"],["כי תשא","the golden calf — falling, and the comeback"],["ויקהל","gathering people, creating together, rest"],["פקודי","accounting, finishing the build, the glory fills it"],["ויקרא","the call — coming close through offering"],["צו","keeping the fire burning, daily devotion"],["שמיני","the eighth day — beyond nature, holy and dangerous fire"],["תזריע","birth, renewal and what grows inside you"],["מצורע","healing, words that wound, coming back in"],["אחרי מות","after loss — atonement and the inner sanctum"],["קדושים","be holy: love your neighbour as yourself"],["אמור","sacred time, the festivals and how you speak"],["בהר","the sabbatical — letting the land and yourself rest"],["בחקתי","blessings, consequences, walking in the path"],["במדבר","the wilderness, being counted, everyone has a place"],["נשא","lifting up heads, the priestly blessing"],["בהעלתך","lighting the lamps, the cloud that guides"],["שלח לך","the spies — seeing giants or seeing possibility"],["קרח","rebellion, ego and real leadership"],["חקת","the red heifer — mysteries beyond logic, loss"],["בלק","curses turned into blessings, the talking donkey"],["פינחס","passion, zeal, a covenant of peace, daughters claiming their share"],["מטות","vows, words that bind, tribes and commitments"],["מסעי","the journeys — every stop mattered"],["דברים","words: looking back on the whole journey"],["ואתחנן","pleading, the shema, loving with everything you have"],["עקב","the heel — small acts, gratitude, enough"],["ראה","see: blessing and curse, the power of choice"],["שופטים","judges, justice, the tree of the field"],["כי תצא","going out to battle, everyday ethics and kindness"],["כי תבוא","first fruits, gratitude, arriving"],["נצבים","standing together, choose life"],["וילך","passing the torch, strength and courage"],["האזינו","the song — listen, heaven and earth"],["וזאת הברכה","the final blessing, seeing the promised land"]];
+const MON={1:["Nisan","ה","Aries","Judah","speech","redemption and beginnings — your words create"],2:["Iyar","ו","Taurus","Issachar","thought","healing and self-refinement"],3:["Sivan","ז","Gemini","Zevulun","movement","receiving wisdom, going out into the world"],4:["Tammuz","ח","Cancer","Reuben","sight","turning hard moments into vision"],5:["Av","ט","Leo","Simeon","hearing","from heartbreak to the deepest consolation"],6:["Elul","י","Virgo","Gad","action","return, self-reflection, the king in the field"],7:["Tishrei","ל","Libra","Ephraim","touch","new year, judgment and joy"],8:["Cheshvan","נ","Scorpio","Manasseh","smell","quiet depth, hidden potential"],9:["Kislev","ס","Sagittarius","Benjamin","sleep","dreams, miracles and light in the dark"],10:["Tevet","ע","Capricorn","Dan","anger","transforming fire into focus"],11:["Shevat","צ","Aquarius","Asher","taste","renewal of trees — growth you can't see yet"],12:["Adar","ק","Pisces","Naphtali","laughter","joy, hidden miracles, reversal of fortune"]};
+MON[13]=MON[12];
+const GV={'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400};
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const hebLetters=s=>[...String(s).normalize('NFD')].filter(c=>GV[c]).map(c=>FIN[c]||c);
+const gem=s=>[...String(s).normalize('NFD')].reduce((a,c)=>a+(GV[c]||0),0);
+const fmtDate=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+function hebrew(o,ms,nums){
+ const H=window.hebcal;if(!H)return null;
+ let hd=new H.HDate(new Date(o.y,o.m-1,o.d)),afterSun=null;
+ if(o.hasT&&window.Astronomy){try{const A=window.Astronomy;const mid=toUTC(o.y,o.m,o.d,0,0,o.place);const s=A.SearchRiseSet('Sun',new A.Observer(o.place.lat,o.place.lon,0),-1,A.MakeTime(new Date(mid)),1);if(s){afterSun=ms>=s.date.getTime();if(afterSun)hd=hd.next()}}catch(e){}}
+ const il=/israel/i.test(o.place.name);
+ const bm=hd.getMonth(),bd=hd.getDate(),by=hd.getFullYear(),bLeap=H.HDate.isLeapYear(by);
+ const occ=hy=>{let m=bm;const leap=H.HDate.isLeapYear(hy);if(m==13&&!leap)m=12;else if(m==12&&!bLeap&&leap)m=13;const dim=H.HDate.daysInMonth(m,hy);return bd>dim?new H.HDate(dim,m,hy).next():new H.HDate(bd,m,hy)};
+ const today=new H.HDate(new Date());let nx=occ(today.getFullYear());if(nx.abs()<today.abs())nx=occ(today.getFullYear()+1);
+ const days=nx.abs()-today.abs();
+ let w=hd,r=H.HebrewCalendar.getSedra(w.getFullYear(),il).lookup(w),chag=null,k=0;
+ while(r.chag&&k<4){chag=chag||r.parsha[0];w=new H.HDate(w.abs()+7);r=H.HebrewCalendar.getSedra(w.getFullYear(),il).lookup(w);k++}
+ const idx=(Array.isArray(r.num)?r.num:[r.num]).filter(Boolean).map(n=>n-1);
+ return {hd,afterSun,nx,days,r,idx,chag,il,bm};
+}
+function renderHebrew(o,h,nums){
+ if(!h){$('heb').innerHTML="";$('hbn').textContent="the hebrew calendar didn't load — refresh the page to see this part.";return ""}
+ const M=MON[h.bm];
+ const card1=`<div><div class="k">your hebrew (lunar) birthday</div><div class="he">${esc(h.hd.renderGematriya(true))}</div><div class="s">${h.hd.getDate()} ${esc(h.hd.getMonthName())} ${h.hd.getFullYear()}</div>
+  <p>next one: <b>${esc(fmtDate(h.nx.greg()))}</b></p><span class="cd">${h.days==0?"it's today — happy birthday":h.days==1?"tomorrow":"in "+h.days+" days"}</span>
+  <p>the hebrew calendar follows the moon, so this lands on a different day every year. kabbalah teaches your mazal — your personal flow of blessing — is strongest on this day: give, ask, set intentions.</p></div>`;
+ const card2=`<div><div class="k">your birth month in sefer yetzirah</div><div class="he">${M[1]}</div><div class="s">${M[0]}</div>
+  <ul><li>letter: ${M[1]}</li><li>sign: ${M[2]}</li><li>tribe: ${M[3]}</li><li>sense: ${M[4]}</li></ul><p>${esc(M[5])}.</p></div>`;
+ let card3="",pr=0;
+ if(h.idx.length){
+  const heName=h.idx.map(i=>PAR[i][0]).join(" ־ "),en=h.r.parsha.join(" – ");
+  const pg=h.idx.reduce((a,i)=>a+gem(PAR[i][0]),0);pr=red1(pg);
+  const lines=[`gematria of ${heName}: ${pg} → ${pr} (${NUM[pr][0]})`];
+  const hn=o.hn.trim();
+  if(hn&&gem(hn)){const ng=gem(hn),nr=red1(ng);lines.push(`your hebrew name ${hn} = ${ng} → ${nr}`);
+   const pl=new Set(h.idx.flatMap(i=>hebLetters(PAR[i][0])));const shared=[...new Set(hebLetters(hn))].filter(c=>pl.has(c));
+   lines.push(shared.length?`letters your name shares with your parasha: ${shared.join(' ')} — threads tying your soul name to your portion`:`your name and your parasha share no letters — your portion brings energy your name doesn't carry yet`);
+   if(nr==pr)lines.push(`same root number (${pr}) — your name and your portion vibrate together`);}
+  const m=[["life path",nums.lp],["expression",nums.ex],["soul urge",nums.su],["personality",nums.pe]].filter(x=>red1(x[1])==pr).map(x=>x[0]);
+  lines.push(m.length?`it matches your ${m.join(' and ')} — your birth week's torah portion echoes the code in your english name`:`it doesn't match your name's core numbers — this is the energy your birth week asks you to add to your name's code`);
+  card3=`<div><div class="k">your birth parasha${h.idx.length>1?" (a double portion)":""}</div><div class="he">${esc(heName)}</div><div class="s">${esc(en)}</div>
+   <p>${esc(h.idx.map(i=>PAR[i][1]).join('; '))}.</p><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+   ${h.chag?`<p class="note">your birth shabbat had a holiday reading (${esc(h.chag)}), so your portion is the next regular one.</p>`:""}</div>`;
+ }
+ $('heb').innerHTML=card1+card2+card3;
+ $('hbn').textContent=(h.afterSun===true?"you were born after sunset, and the hebrew day starts at sunset — so your hebrew birth date is the day after your regular birthday. ":h.afterSun===null?"no birth time: if you were born after sunset, your hebrew birth date is one day later. ":"")+(h.il?"parasha calculated on the israel reading schedule.":"parasha calculated on the diaspora reading schedule, for the shabbat on or after your birth.");
+ return `${h.hd.getDate()} ${h.hd.getMonthName()} · parasha ${h.r.parsha.join('-')}`;
+}
+
 /* ---------- decode ---------- */
 let last="";
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();$('er').textContent="";
- const full=$('fn').value.trim(),nick=$('nn').value.trim(),bd=$('bd').value,bt=$('bt').value,noT=$('nt').checked,cv=$('city').value.trim(),em=$('em').value.trim();
+ const full=$('fn').value.trim(),nick=$('nn').value.trim(),hn=$('hn').value,bd=$('bd').value,bt=$('bt').value,noT=$('nt').checked,cv=$('city').value.trim(),em=$('em').value.trim();
  if(words(full).length<1)return $('er').textContent="add your full birth name.";
  if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return $('er').textContent="add your birthday.";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return $('er').textContent="add a real email so i can reach you.";
@@ -321,7 +417,7 @@ $('f').addEventListener('submit',async e=>{
  const first=words(nick||full)[0]||"";
  const btn=$('f').querySelector('.go');btn.disabled=true;btn.textContent="decoding…";
  save({email:em,firstName:nick||full.split(/\s+/)[0],fullName:full,birthDate:bd,birthTime:hasT?bt:"",birthPlace:place.name,createdAt:new Date().toISOString()});
- render({full,nick,first,y,m,d,hasT,hh,mm,place});
+ render({full,nick,hn,first,y,m,d,hasT,hh,mm,place});
  btn.disabled=false;btn.textContent="decode me";
 });
 
@@ -353,6 +449,10 @@ function render(o){
   [`karmic lessons: ${miss.length?miss.join(', '):'none'}`,miss.length?`numbers missing from your name are skills this life asks you to build: ${miss.map(n=>LESS[n]).join('; ')}.`:`every number 1–9 shows up in your name — a rare, well-rounded spread.`]
  ].map(([b,p])=>`<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
 
+ /* hebrew */
+ let hebLine="";
+ try{hebLine=renderHebrew(o,hebrew(o,toUTC(o.y,o.m,o.d,o.hh,o.mm,o.place)),{lp,ex,su,pe})}catch(e){$('heb').innerHTML="";$('hbn').textContent="couldn't calculate the hebrew calendar for this date."}
+
  /* chart */
  const A=window.Astronomy;
  const ZA=["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];
@@ -361,9 +461,12 @@ function render(o){
  else{
   const ms=toUTC(o.y,o.m,o.d,o.hh,o.mm,o.place);const ch=chart(ms,o.hasT?o.place.lat:null,o.place.lon);
   const deg=l=>`${Math.floor(l%30)}° ${SIGN[Math.floor(l/30)]}`;
+  const ayan=23.853+(o.y+(o.m-1)/12-2000)*0.013969,sid=l=>SIGN[Math.floor(norm(l-ayan)/30)];
+  const czEl=["Metal","Metal","Water","Water","Wood","Wood","Fire","Fire","Earth","Earth"][((zy%10)+10)%10],cyy=zy%2?"yin":"yang";
   const items=ch.P.map((p,i)=>[BODY[i][0],BODY[i][1],p.lam]);
   if(ch.asc!=null)items.splice(1,0,["Rising","how you come across, your first impression",ch.asc]);
-  $('pl').innerHTML=items.map(([b,k,l])=>`<div><div class="k">${esc(b)} — ${esc(k)}</div><div class="s">${deg(l)}</div><p>${esc(SD[Math.floor(l/30)])}.</p></div>`).join('')+`<div><div class="k">chinese zodiac — solar-year method</div><div class="s">${zodiac}</div><p>born in a ${zodiac.toLowerCase()} year.</p></div>`;
+  $('pl').innerHTML=items.map(([b,k,l])=>`<div><div class="k">${esc(b)} — ${esc(k)}</div><div class="s">${deg(l)}</div><p>${esc(SD[Math.floor(l/30)])}.</p></div>`).join('')+`<div><div class="k">chinese astrology — solar year</div><div class="s">${czEl} ${zodiac}</div><p>${cyy}. ${esc(CZD[zodiac])}</p></div>`
+  +`<div><div class="k">vedic (sidereal) — lahiri</div><div class="s">${sid(ch.P[1].lam)} moon</div><p>sun in ${sid(ch.P[0].lam)}. your nakshatra (lunar mansion): <b>${NAK[Math.floor(norm(ch.P[1].lam-ayan)/(360/27))]}</b>${o.hasT?"":" — without a birth time this may be off by one"}.</p></div>`;
   $('chn').textContent=o.hasT?`calculated for ${o.place.name}, tropical zodiac.`:`no birth time, so this is set for noon: your moon could be a few degrees off (and may sit in the next or previous sign), and rising isn't shown.`;
   if(o.hasT){
    $('mp').innerHTML=drawMap(ch);
@@ -379,7 +482,7 @@ function render(o){
  }
  $('r').classList.add('on');$('cp').hidden=false;$('again').hidden=false;
  $('lt').textContent="you're on the list. i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper — you'll hear first.";
- last=`my reality code 🔑\nlife path ${lp} (${NUM[lp][0]}) · expression ${ex} · soul urge ${su} · personality ${pe}\nchaldean name number ${red1(chSum)} · personal year ${py}\n`+[...document.querySelectorAll('#pl .s')].slice(0,3).map(s=>s.textContent).join(' · ')+`\ndecode yours — michaela lallouz`;
+ last=`my reality code 🔑\nlife path ${lp} (${NUM[lp][0]}) · expression ${ex} · soul urge ${su} · personality ${pe}\nchaldean name number ${red1(chSum)} · personal year ${py}\n`+[...document.querySelectorAll('#pl .s')].slice(0,3).map(s=>s.textContent).join(' · ')+(hebLine?`\nhebrew birthday ${hebLine}`:"")+`\ndecode yours — michaela lallouz`;
  $('r').scrollIntoView({behavior:"smooth"});
 }
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('cpm').textContent="copied — paste it anywhere."}catch(e){$('cpm').textContent="couldn't copy here — screenshot it instead."}});
