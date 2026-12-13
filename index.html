@@ -85,8 +85,8 @@ select:invalid,select.empty{color:#9b8288}
       <label>longitude <small>east +, west −</small><input id="mlon" inputmode="decimal" placeholder="-73.57"></label>
       <label class="full">utc offset at your birth <small>e.g. -5 for new york in winter</small><input id="moff" inputmode="decimal" placeholder="-5"></label>
      </div>
-     <label class="full">email <small>so i can send you the book + app when they drop</small><input id="em" type="email" autocomplete="email" required placeholder="you@email.com"></label>
-     <label class="chk full"><input id="ok" type="checkbox" required> yes, email me when the book or app comes out. no spam, unsubscribe anytime.</label>
+     <label class="full" id="emw" hidden>email <small>so i can send you the book + app when they drop</small><input id="em" type="email" autocomplete="email" placeholder="you@email.com"></label>
+     <label class="chk full" id="okw" hidden><input id="ok" type="checkbox"> yes, email me when the book or app comes out. no spam, unsubscribe anytime.</label>
      <div class="err full" id="er" role="alert"></div>
      <button class="go full" type="submit">decode me</button>
     </form>
@@ -247,20 +247,25 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <section id="list"><div class="w">
  <h2>this is chapter one of the reality code.</h2>
- <p id="lt">i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper. drop your reading above and you're on the list — you'll hear first.</p>
+ <p id="lt">i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper. follow <a href="https://x.com/mikadontlouz">@mikadontlouz</a> to hear first.</p>
  <div class="row"><button class="ghost" id="cp" type="button" hidden>copy my reading</button><button class="ghost" id="again" type="button" hidden>decode someone else</button></div>
  <p class="note" id="cpm" role="status"></p>
 </div></section>
 <footer><div class="w"><span>made by michaela lallouz · <a href="https://x.com/mikadontlouz">@mikadontlouz</a></span><span>for reflection and fun, not life, legal or money advice.</span></div></footer>
 
+<script data-goatcounter="https://mikadluffy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@hebcal/core@5.4.11/dist/bundle.min.js"></script>
 <script>
 {
 /* if you host this file on your own site, put your email tool's form endpoint here (kit, beehiiv, formspree…) */
 const FORM_ENDPOINT = "";
+/* the email box only shows once it's connected to something that saves it */
+const LIST_ON = !!FORM_ENDPOINT;
+if(LIST_ON){document.getElementById('emw').hidden=false;document.getElementById('okw').hidden=false}
 
 const $=id=>document.getElementById(id);
+const track=(path,title)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path,title,event:true})}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- cities [name, country, lat, lon, tz] ---------- */
@@ -440,8 +445,8 @@ $('f').addEventListener('submit',async e=>{
  const full=$('fn').value.trim(),nick=$('nn').value.trim(),hn=$('hn').value,noT=$('nt').checked,cv=$('city').value.trim(),em=$('em').value.trim();
  if(words(full).length<1)return $('er').textContent="add your full birth name.";
  if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return $('er').textContent="add your birthday.";
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return $('er').textContent="add a real email so i can reach you.";
- if(!$('ok').checked)return $('er').textContent="tick the box so i can email you when it drops.";
+ if(LIST_ON&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return $('er').textContent="add a real email so i can reach you.";
+ if(LIST_ON&&!$('ok').checked)return $('er').textContent="tick the box so i can email you when it drops.";
  let place=null;const c=findCity(cv);
  if(c)place={name:key(c),lat:c[2],lon:c[3],tz:c[4]};
  else{const la=parseFloat($('mlat').value),lo=parseFloat($('mlon').value),of=parseFloat($('moff').value);
@@ -452,8 +457,9 @@ $('f').addEventListener('submit',async e=>{
  const [y,m,d]=bd.split('-').map(Number);const hasT=!noT&&!!bt;const [hh,mm]=hasT?bt.split(':').map(Number):[12,0];
  const first=words(nick||full)[0]||"";
  const btn=$('f').querySelector('.go');btn.disabled=true;btn.textContent="decoding…";
- save({email:em,firstName:nick||full.split(/\s+/)[0],fullName:full,birthDate:bd,birthTime:hasT?bt:"",birthPlace:place.name,createdAt:new Date().toISOString()});
+ if(LIST_ON)save({email:em,firstName:nick||full.split(/\s+/)[0],fullName:full,birthDate:bd,birthTime:hasT?bt:"",birthPlace:place.name,createdAt:new Date().toISOString()});
  render({full,nick,hn,first,y,m,d,hasT,hh,mm,place});
+ track("decode","ran a reading");track(hasT?"decode-with-time":"decode-no-time",hasT?"reading with birth time":"reading without birth time");if(hn.trim())track("decode-hebrew-name","added a hebrew name");
  btn.disabled=false;btn.textContent="decode me";
 });
 
@@ -517,11 +523,11 @@ function render(o){
   }else{$('mapsec').classList.remove('on');$('notime').style.display="block"}
  }
  $('r').classList.add('on');$('cp').hidden=false;$('again').hidden=false;
- $('lt').textContent="you're on the list. i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper — you'll hear first.";
+ if(LIST_ON)$('lt').textContent="you're on the list. i'm writing a whole book on decoding your name and your reality, and building an app that goes deeper — you'll hear first.";
  last=`my reality code 🔑\nlife path ${lp} (${NUM[lp][0]}) · expression ${ex} · soul urge ${su} · personality ${pe}\nchaldean name number ${red1(chSum)} · personal year ${py}\n`+[...document.querySelectorAll('#pl .s')].slice(0,3).map(s=>s.textContent).join(' · ')+(hebLine?`\nhebrew birthday ${hebLine}`:"")+`\ndecode yours — michaela lallouz`;
  $('r').scrollIntoView({behavior:"smooth"});
 }
-$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('cpm').textContent="copied — paste it anywhere."}catch(e){$('cpm').textContent="couldn't copy here — screenshot it instead."}});
+$('cp').addEventListener('click',async()=>{track("copy-reading","copied their reading");try{await navigator.clipboard.writeText(last);$('cpm').textContent="copied — paste it anywhere."}catch(e){$('cpm').textContent="couldn't copy here — screenshot it instead."}});
 $('again').addEventListener('click',()=>{$('f').reset();['bh','bmi','bap'].forEach(i=>$(i).disabled=false);$('btf').classList.remove('off');tint();$('r').classList.remove('on');$('mapsec').classList.remove('on');$('notime').style.display="none";drawWheel();$('top').scrollIntoView({behavior:"smooth"})});
 }
 </script>
