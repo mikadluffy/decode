@@ -11,7 +11,7 @@ a free name + birthday decoder. put in your full birth name, birthday, birth tim
 - **your chart**: sun, rising, moon, mercury → saturn (tropical), vedic sidereal moon + nakshatra, chinese animal, element and yin/yang
 - **astrocartography**: your planetary lines projected onto the globe, and the cities where you'd thrive
 
-**live → [truthseeker22.github.io/decode](https://truthseeker22.github.io/decode/)**
+**live → [mikadluffy.github.io/decode](https://mikadluffy.github.io/decode/)**
 
 ## systems used
 
