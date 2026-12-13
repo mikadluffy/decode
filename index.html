@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="decode">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="A free name and birthday decoder. Visitors enter their full birth name, birthday, birth time and birthplace, and get a numerology reading (life path, expression, soul urge, Chaldean name number, letter breakdown), their Hebrew lunar birthday and Torah portion (parasha) of their birth week with gematria, their astrology placements, and an astrocartography map of the cities where their planetary lines fall. Deep wine-red mystical style with a letter wheel.">
+<meta name="claude:search" content="A free name and birthday decoder. Visitors enter their name, birthday, birth time and birthplace, and get a numerology reading (life path, expression, soul urge, Chaldean name number, letter breakdown), their Hebrew lunar birthday and Torah portion (parasha) of their birth week with gematria, their astrology placements, and an astrocartography map of the cities where their planetary lines fall. Deep wine-red mystical style with a letter wheel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Frank+Ruhl+Libre:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -82,14 +82,14 @@ select:invalid,select.empty{color:#9b8288}
   <div class="hg" id="top">
    <div>
     <h1>your name is a code. let's crack it.</h1>
-    <p class="lede">put in the name on your birth certificate, your birthday and where you were born. you get your numbers, your chart, and the cities on earth where your energy runs strongest. free.</p>
+    <p class="lede">put in your name, your birthday and where you were born. you get your numbers, your chart, and the cities on earth where your energy runs strongest. free.</p>
     <p class="safe">🔒 100% private: it all runs on your phone. i never see your info.</p>
     <form id="f" novalidate>
-     <label class="full">full birth name <small>exactly as on your birth certificate</small><input id="fn" autocomplete="name" required placeholder="e.g. Ava Marie Rosen"></label>
+     <label class="full">your name <small>first, middle + last</small><input id="fn" autocomplete="name" required placeholder="e.g. Ava Marie Rosen"></label>
      <label>name you go by now <small>optional</small><input id="nn" autocomplete="nickname" placeholder="e.g. Ava"></label>
      <label>hebrew name <small>optional, in hebrew letters</small><input id="hn" dir="rtl" lang="he" placeholder="שולמית"></label>
      <fieldset class="full"><legend>birthday</legend><div class="sel3"><select id="bm" aria-label="birth month"></select><select id="bdy" aria-label="birth day"></select><select id="by" aria-label="birth year"></select></div></fieldset>
-     <fieldset class="full" id="btf"><legend>birth time <small>from your birth certificate</small></legend><div class="sel3"><select id="bh" aria-label="birth hour"></select><select id="bmi" aria-label="birth minute"></select><select id="bap" aria-label="am or pm"><option value="">am/pm</option><option>am</option><option>pm</option></select></div></fieldset>
+     <fieldset class="full" id="btf"><legend>birth time <small>if you know it</small></legend><div class="sel3"><select id="bh" aria-label="birth hour"></select><select id="bmi" aria-label="birth minute"></select><select id="bap" aria-label="am or pm"><option value="">am/pm</option><option>am</option><option>pm</option></select></div></fieldset>
      <label class="chk full"><input id="nt" type="checkbox"> i don't know my birth time (you'll still get your numbers + most of your chart)</label>
      <label class="full">city you were born in<input id="city" list="cl" autocomplete="off" required placeholder="start typing — e.g. Montreal"></label>
      <datalist id="cl"></datalist>
@@ -119,7 +119,7 @@ select:invalid,select.empty{color:#9b8288}
 <section id="how"><div class="w">
  <h2>three layers of you</h2>
  <div class="steps">
-  <div><h3>your name</h3><p>every letter carries a number. your full birth name adds up to your expression, the vowels to your soul urge, the consonants to how people read you. we run both the pythagorean and the older chaldean system.</p></div>
+  <div><h3>your name</h3><p>every letter carries a number. your full name adds up to your expression, the vowels to your soul urge, the consonants to how people read you. we run both the pythagorean and the older chaldean system.</p></div>
   <div><h3>your birthday</h3><p>your date reduces to your life path, the big theme of this lifetime. plus your birthday gift number and the personal year you're in right now.</p></div>
   <div><h3>your map</h3><p>with your birth time and city, we calculate where the sun, moon and planets sat at the moment you arrived, then project those lines onto the globe — astrocartography — to show where you'd thrive.</p></div>
  </div>
@@ -444,7 +444,7 @@ $('f').addEventListener('submit',async e=>{
  const bd=Y&&Mo&&D?`${Y}-${pad(Mo)}-${pad(D)}`:"",bt=Hh&&Mi!==""&&AP?`${pad((+Hh%12)+(AP=="pm"?12:0))}:${pad(Mi)}`:"";
  if(!$('nt').checked&&(Hh||Mi!==""||AP)&&!bt)return $('er').textContent="finish your birth time — hour, minute and am/pm.";
  const full=$('fn').value.trim(),nick=$('nn').value.trim(),hn=$('hn').value,noT=$('nt').checked,cv=$('city').value.trim();
- if(words(full).length<1)return $('er').textContent="add your full birth name.";
+ if(words(full).length<1)return $('er').textContent="add your name.";
  if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return $('er').textContent="add your birthday.";
  let place=null;const c=findCity(cv);
  if(c)place={name:key(c),lat:c[2],lon:c[3],tz:c[4]};
@@ -468,7 +468,7 @@ function render(o){
  drawWheel(new Set([...clean(o.full)].filter(l=>PY[l])),lp);
  $('rh').textContent=`${o.first.charAt(0)+o.first.slice(1).toLowerCase()}, you're a ${lp}.`;
  $('rs').textContent=`life path ${lp} · expression ${ex} · soul urge ${su}`;
- const cards=[[lp,"life path","your main road this lifetime",NUM[lp]],[ex,"expression","what your full birth name says you're built to do",NUM[ex]],[su,"soul urge","what your heart secretly wants (vowels)",NUM[su]],[pe,"personality","how people read you before they know you (consonants)",NUM[pe]],[bdn,"birthday gift","the talent you were handed on day one",NUM[bdn]],[mat,"maturity","who you grow into after 35–40",NUM[mat]],[py,"personal year "+now.getFullYear(),"the energy of your year right now",NUM[py]]];
+ const cards=[[lp,"life path","your main road this lifetime",NUM[lp]],[ex,"expression","what your full name says you're built to do",NUM[ex]],[su,"soul urge","what your heart secretly wants (vowels)",NUM[su]],[pe,"personality","how people read you before they know you (consonants)",NUM[pe]],[bdn,"birthday gift","the talent you were handed on day one",NUM[bdn]],[mat,"maturity","who you grow into after 35–40",NUM[mat]],[py,"personal year "+now.getFullYear(),"the energy of your year right now",NUM[py]]];
  $('nums').innerHTML=cards.map(([n,k,why,M])=>`<div><div class="n">${n}</div><div class="k">${esc(k)} — ${esc(why)}</div><div class="t">${esc(M[0])}</div><p>${esc(M[1])}</p></div>`).join('');
 
  /* strip */
@@ -485,7 +485,7 @@ function render(o){
  ].filter(Boolean).map(([b,p])=>`<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
  const chSum=letters.reduce((a,l)=>a+(CH[l]||0),0),fSum=[...fw].reduce((a,l)=>a+(CH[l]||0),0);
  $('chal').innerHTML=[
-  [`chaldean name number: ${chSum} → ${red1(chSum)}`,`the older babylonian system, based on sound vibration. your full birth name's compound is ${chSum}, root ${red1(chSum)} — ${NUM[red1(chSum)][0]}.`],
+  [`chaldean name number: ${chSum} → ${red1(chSum)}`,`the older babylonian system, based on sound vibration. your full name's compound is ${chSum}, root ${red1(chSum)} — ${NUM[red1(chSum)][0]}.`],
   [`chaldean, the name you use: ${fSum} → ${red1(fSum)}`,`the name people call you every day carries its own frequency — ${NUM[red1(fSum)][0]}. if it differs from your birth name, you're living a slightly different code than you were given.`],
   [`karmic lessons: ${miss.length?miss.join(', '):'none'}`,miss.length?`numbers missing from your name are skills this life asks you to build: ${miss.map(n=>LESS[n]).join('; ')}.`:`every number 1–9 shows up in your name — a rare, well-rounded spread.`]
  ].map(([b,p])=>`<div><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');

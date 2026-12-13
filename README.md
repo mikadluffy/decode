@@ -2,7 +2,7 @@
 
 your name is a code. this cracks it.
 
-a free name + birthday decoder. put in your full birth name, birthday, birth time and birth city (plus your hebrew name if you have one) and get:
+a free name + birthday decoder. put in your name, birthday, birth time and birth city (plus your hebrew name if you have one) and get:
 
 - **numerology**: life path, expression, soul urge, personality, birthday gift, maturity and personal year (pythagorean)
 - **chaldean name number**: for your birth name and for the name you actually go by
@@ -40,7 +40,7 @@ one html file, no backend, no build step.
 
 ## privacy
 
-- your birth name, birthday, birth time, birth city and hebrew name are decoded **on your device** and never sent anywhere. there's no backend and no database.
+- your name, birthday, birth time, birth city and hebrew name are decoded **on your device** and never sent anywhere. there's no backend and no database.
 - there's no email box, sign-up or account. nothing you type is collected.
 - the visit counter ([goatcounter](https://www.goatcounter.com)) is cookie-free and only counts events like "ran a reading", never what you typed.
 - the calculation libraries are hosted in this repo (`lib/`), so nothing about you goes to a third-party script.
